@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { sprite, thing, portrait, scene, TINTS } from '../public/art.js';
+import { sprite, thing, portrait, TINTS } from '../public/art.js';
 const data = JSON.parse(await readFile(new URL('../public/data.json', import.meta.url), 'utf8'));
 const facts = JSON.parse(await readFile(new URL('../data/facts.json', import.meta.url), 'utf8'));
 const PORT = 9377, dir = await mkdtemp(`${tmpdir()}/og-`);
@@ -14,7 +14,7 @@ const cdp = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
 const { frameTree } = await cdp('Page.getFrameTree');
 const AGES = { p: '유치원생', e: '초등학생', t: '중학생, 고등학생', y: '20대', w: '30대' };
-const list = [['home', '#FFC93C', '우리 손주,<br>뭐 사 주면 좋을까?', scene()], ['why', '#FFB6C2', `“이미 있는지<br>확인하세요”<br>AI 답 ${facts.answers}편 중 ${facts.already}편`, portrait('em')],
+const list = [['home', '#FFC93C', '할머니, 저예요!<br>갖고 싶은 거 있어요', portrait('ef')], ['why', '#FFB6C2', `AI 답 ${facts.answers}편에<br>‘할머니’는 ${facts.grandparents}번`, portrait('grandma')],
   ...Object.entries(AGES).map(([k, n]) => [`age-${k}`, '#8CCBF2', `${n}<br>손주 선물`, portrait(`${k}f`)]),
   ...data.categories.flatMap((c, n) => [[c.key, TINTS[n % 5], `손주 선물<br>${c.name}`, thing(c.key, n)], [`i/${c.key}`, '#FFC93C', `이거 어때?<br>${c.name}`, thing(c.key, n)]])];
 await mkdir(new URL('../public/og/i/', import.meta.url), { recursive: true });

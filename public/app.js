@@ -1,5 +1,6 @@
 import { artOf, thing, portrait, TINTS } from './art.js';
 import { startHtml, weekText, catUrl, itemUrl } from './start.js';
+import { loadGifts, MESSAGES } from './load.js';
 import { PARTNERS, PRICE_DATE, AGE_BANNERS } from './partners.js';
 
 const GENDERS = [{ id: 'f', name: '손녀' }, { id: 'm', name: '손자' }, { id: 'x', name: '둘 다 보여 주세요', plain: true }];
@@ -55,7 +56,7 @@ function shelves() {
   return S.a.group === 'any' ? cats : cats.sort((a, b) => score(a) - score(b));
 }
 // 설명을 따로 쓴 상품 가운데 나이와 취향에 맞는 것을 종류별로 번갈아 고른다.
-function picks() {
+function picks(perCat = 100) {
   const byCat = new Map();
   for (const i of data.items) {
     if (!has(i) || (S.a.gender !== 'x' && i.gender && i.gender !== S.a.gender)) continue;
@@ -64,7 +65,7 @@ function picks() {
     byCat.set(i.cat, [...(byCat.get(i.cat) ?? []), i]);
   }
   const mixed = [];
-  for (let n = 0; n < 100; n++) for (const l of byCat.values()) if (l[n]) mixed.push(l[n]);
+  for (let n = 0; n < perCat; n++) for (const l of byCat.values()) if (l[n]) mixed.push(l[n]);
   // 사진이 있는 상품을 앞에 둔다. 종류별 줄은 순위 순서 그대로다.
   return mixed.sort((x, y) => !!PARTNERS[y.id]?.banner - !!PARTNERS[x.id]?.banner).slice(0, 20);
 }
@@ -74,11 +75,39 @@ function lastKid() {
   try { const a = JSON.parse(localStorage.getItem('last')); return data && find(AGES, a?.age) && find(GENDERS, a.gender) && find(DAYS, a.day) && (a.group === 'any' || find(data.groups, a.group)) && (a.cat === 'any' || cat(a.cat)) ? a : null; } catch { return null; }
 }
 const from = (key, text = '순위 보기') => `<a class="from" href="${catUrl(key)}" target="_blank" rel="noopener">GenRank.com ${weekText(data.week)} ${text}</a>`;
+// 전화 화면. 손주가 선물을 하나씩 말하고, 할머니는 '이걸로 하자'나 '다른 거 없니?'만 누른다.
+const VOICE = { p: 1.9, e: 1.65, t: 1.3, y: 1.1, w: 1 };
+const callList = () => picks(1);
+const line = (i, n) => `${n ? '그럼 이건 어때요?' : '할머니, 저 이거요!'} ${i.name}. ${i.desc}`;
+function say(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR'; u.rate = 0.9; u.pitch = VOICE[S.a.age] ?? 1.6;
+  speechSynthesis.speak(u);
+}
 const arrows = '<div class="arrows"><button data-slide="-1" disabled>이전</button><button data-slide="1">다음</button></div>';
 
 const V = {
   start: () => startHtml(lastKid() ? `<button class="btn pale" data-last>지난번 ${esc(whoText(lastKid()))} 선물 보기</button>` : ''),
   missing: () => '<section class="ask"><h1 tabindex="-1">이번 주 목록에 없는 선물이에요</h1><p class="lead">순위가 매주 바뀌어서 빠졌어요. 다른 선물을 골라 보세요.</p><button class="btn" data-go="gender">선물 고르러 가기</button></section>',
+  who: () => `<section class="ask"><h1 tabindex="-1">할머니, 저 몇 살인지 아시죠?</h1><p class="lead">누르면 손주가 갖고 싶은 선물을 말해요. 컴퓨터 목소리예요.</p>
+      <ul class="tiles">${AGES.map((o, i) => `<li><button class="tile" data-call="${o.id}"><span class="face" style="background:${TINTS[(i + 1) % 5]}">${pictureOf('age', o.id, i)}</span><span><b>${o.name}</b><small style="display:block">${o.hint}</small></span></button></li>`).join('')}</ul></section>`,
+  call: () => {
+    const list = callList();
+    const i = list[S.n];
+    if (!i) return '<section class="ask"><h1 tabindex="-1">할머니, 이제 다 말했어요!</h1><p class="lead">처음부터 다시 듣거나, 그림으로 골라 보세요.</p><div class="stack"><button class="btn call" data-call-n="0">처음부터 다시 듣기</button><button class="btn pale" data-go="gender">그림으로 고르기</button></div></section>';
+    return `<section class="talk"><div class="bubble"><p>${S.n ? '그럼 이건 어때요?' : '할머니, 저 이거요!'}</p><h1 tabindex="-1">${esc(i.name)}</h1><p>${esc(i.desc)}</p></div>
+      <div class="scene2">${portrait(kid())}<span class="gift">${thing(artOf(i), catNo(i) + i.rank)}</span></div>
+      <div class="stack"><button class="btn call" data-take="${esc(i.id)}">그래, 이걸로 하자</button><button class="btn pale" data-call-n="${S.n + 1}">다른 거 없니?</button><button class="btn plain" data-again>뭐라고? 다시 말해 줘</button></div>
+      ${from(i.cat, `${esc(cat(i.cat).name)} ${i.rank}위`)}</section>`;
+  },
+  take: () => {
+    const i = find(data.items, S.take);
+    return `${PARTNERS[i.id] ? FEE : ''}<section class="ask"><h1 tabindex="-1">할머니 최고! 고마워요</h1><p class="lead">사기 전에 이미 있는지 아이 부모에게 물어보세요.</p>
+      <article class="card" style="height:auto">${banner(i) || picBox(i)}<div class="info"><p class="cat">${esc(cat(i.cat).name)}</p><h2>${esc(i.name)}</h2><p>${esc(i.desc)} ${esc(cat(i.cat).hint)}.</p>${price(i)}${from(i.cat, `${i.rank}위`)}</div></article>
+      <div class="stack"><button class="btn dark" data-ask="${esc(i.id)}">아이 부모에게 물어보기</button>${shopLink(i)}<button class="btn pale" data-shop>같은 또래 선물 모두 보기</button></div></section>`;
+  },
   step: (step) => {
     const n = STEPS.indexOf(step);
     const face = step === 'gender' || step === 'age';
@@ -132,6 +161,7 @@ function render(focus = true) {
   app.querySelectorAll('.row:not([data-lazy]) .rail').forEach(syncArrows);
   scrollTo(0, S.y ?? 0);
   if (focus) app.querySelector('h1')?.focus({ preventScroll: true });
+  if (S.view === 'call' && focus) { const i = callList()[S.n]; if (i) say(line(i, S.n)); }
 }
 const sheet = $('#sheet');
 // 가는 길의 상품 줄이 그때 채워지며 높이가 바뀌므로, 자리를 잡은 뒤 한 번 더 맞춘다.
@@ -210,8 +240,13 @@ document.addEventListener('click', (e) => {
     return speechSynthesis.speak(u);
   }
   const d = b.dataset;
-  if (!data) return toast('선물 목록을 받고 있어요. 잠깐만 기다려 주세요.');
+  if (!data) return toast(MESSAGES.waiting);
   if ('last' in d) return go('shop', { a: lastKid() });
+  if (d.call) { navigator.vibrate?.(60); return go('call', { n: 0, a: { gender: 'x', age: d.call, group: 'any', cat: 'any', day: 'any' } }); }
+  if (d.callN) return go('call', { n: Number(d.callN) });
+  if ('again' in d) return say(line(callList()[S.n], S.n));
+  if (d.take) return go('take', { take: d.take });
+  if ('shop' in d) return go('shop');
   if (d.pick) return pick(d.pick);
   if (d.open) return openSheet(d.open);
   if ('close' in d) return closeSheet();
@@ -243,12 +278,8 @@ addEventListener('popstate', (e) => {
 });
 
 history.scrollRestoration = 'manual';
-const slow = setTimeout(() => toast('인터넷이 느려요. 선물 목록을 아직 받고 있어요.'), 3000);
 try {
-  const r = await fetch('/data.json', { signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(r.status);
-  data = await r.json();
-  if (!data.items?.length) throw new Error('빈 목록');
+  data = await loadGifts(toast);
   $('#week').textContent = `(${data.week.replace(/-0?/g, '.')} 주간)`;
   const q = new URLSearchParams(location.search);
   if (find(data.items, q.get('ask'))) S = { ...S, view: 'ask', ask: q.get('ask'), askDay: q.get('day') };
@@ -258,7 +289,7 @@ try {
   render(false);
 } catch (err) {
   console.error(err);
-  app.innerHTML = '<h1>선물 목록을 불러오지 못했어요</h1><p class="lead">인터넷 연결을 확인하고 다시 눌러 주세요.</p><a class="btn" href="">다시 불러오기</a>';
-} finally {
-  clearTimeout(slow);
+  const [title, text] = MESSAGES[err.kind] ?? MESSAGES.server;
+  document.body.dataset.view = 'error';
+  app.innerHTML = `<h1>${title}</h1><p class="lead">${text}</p><a class="btn" href="">다시 불러오기</a>`;
 }

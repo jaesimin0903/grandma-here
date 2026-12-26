@@ -1,4 +1,5 @@
-// /why/의 숫자를 센다. AI 답 원문에서 "받을 아이에게 이미 있는지 확인하라"는 문장을 찾는다.
+// /why/의 숫자를 센다. AI 답에 할머니, 할아버지, 손주가 나오는지, 답이 몇 글자인지,
+// "받을 아이에게 이미 있는지 확인하라"는 문장이 있는지 본다.
 // 실행: GENRANK_API_KEY=... npm run count          data/questions.json의 질문만(호출 2번)
 //       GENRANK_API_KEY=... npm run count -- --all  선물 종류 25개의 모든 질문(호출 약 30번)
 // 찾은 문장을 모두 찍으니, 뜻이 맞는지 사람이 읽고 data/facts.json에 옮긴다.
@@ -7,17 +8,28 @@ import { pathToFileURL } from 'node:url';
 
 const HAVE = /(가지고|갖고) (있는|있을|계신)|있는지|중복|겹치/;
 const CHECK = /확인|물어|여쭤/;
+const GRAND = /할머니|할아버지|조부모|손주|손녀|손자/;
+// 링크 주소와 꾸밈 기호를 뺀, 사람이 읽는 글
+const plain = (t) => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\[\d+\]/g, '').replace(/[*#|_>`\\~-]+/g, ' ').replace(/\s+/g, ' ').trim();
 const ALREADY = /이미|벌써|중복|겹치/;
 export function count(results) {
-  let answers = 0;
+  let answers = 0, chars = 0, grandparents = 0;
+  const perQuestion = [];
   const found = [];
-  for (const { question, responses } of results) for (const r of responses) {
+  for (const { question, responses } of results) {
+   let sum = 0;
+   for (const r of responses) {
     if (!r.response_text) continue;
     answers++;
+    const length = [...plain(r.response_text)].length;
+    chars += length; sum += length;
+    if (GRAND.test(r.response_text)) grandparents++;
     const hit = r.response_text.split(/(?<=[.!?])\s|\n/).filter((s) => HAVE.test(s) && CHECK.test(s) && ALREADY.test(s));
     if (hit.length) found.push({ question: question.text, model: r.model_id, hit });
+   }
+   if (question.text.includes('선물')) perQuestion.push({ question: question.text, chars: sum });
   }
-  return { questions: results.length, answers, found };
+  return { questions: results.length, answers, grandparents, averageChars: Math.round(chars / answers), giftQuestions: perQuestion, found };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
