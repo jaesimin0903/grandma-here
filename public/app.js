@@ -1,6 +1,7 @@
 import { artOf, thing, portrait, TINTS } from './art.js';
 import { startHtml, weekText, catUrl, itemUrl } from './start.js';
 import { loadGifts, MESSAGES } from './load.js';
+import { VOICES } from './voices.js';
 import { PARTNERS, PRICE_DATE, AGE_BANNERS } from './partners.js';
 
 const GENDERS = [{ id: 'f', name: '손녀' }, { id: 'm', name: '손자' }, { id: 'x', name: '둘 다 보여 주세요', plain: true }];
@@ -78,26 +79,48 @@ const from = (key, text = '순위 보기') => `<a class="from" href="${catUrl(ke
 // 전화 화면. 손주가 선물을 하나씩 말하고, 할머니는 '이걸로 하자'나 '다른 거 없니?'만 누른다.
 const VOICE = { p: 1.9, e: 1.65, t: 1.3, y: 1.1, w: 1 };
 const callList = () => picks(1);
-const line = (i, n) => `${n ? '그럼 이건 어때요?' : '할머니, 저 이거요!'} ${i.name}. ${i.desc}`;
-function say(text) {
+const intro = (n) => (n ? '그럼 이건 어때요?' : '할머니, 저 이거요!');
+const talk = (i) => `${i.name}. ${i.desc}`;
+// 미리 만든 손주 목소리를 차례로 튼다. 녹음이 없거나 못 틀면 전화기의 음성 합성으로 읽는다.
+const player = new Audio();
+let turn = 0;
+function hush() { turn++; player.pause(); window.speechSynthesis?.cancel(); }
+function read(text) {
   if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'ko-KR'; u.rate = 0.9; u.pitch = VOICE[S.a.age] ?? 1.6;
   speechSynthesis.speak(u);
+}
+function play(files, text) {
+  hush();
+  const mine = turn;
+  const next = () => {
+    if (mine !== turn || !files.length) return;
+    player.src = `/voice/${files.shift()}.mp3`;
+    player.onended = next;
+    player.play().catch(() => { if (mine === turn) { turn++; read(text); } });
+  };
+  next();
+}
+function say(i, n) {
+  const clip = VOICES[i.id];
+  const text = `${intro(n)} ${talk(i)}`;
+  if (clip?.[1] !== talk(i)) { hush(); return read(text); }
+  const kid = 'pe'.includes(S.a.age) ? '-kid' : '';
+  play([`${n ? 'next' : 'hello'}${kid}`, `${clip[0]}${kid}`], text);
 }
 const arrows = '<div class="arrows"><button data-slide="-1" disabled>이전</button><button data-slide="1">다음</button></div>';
 
 const V = {
   start: () => startHtml(lastKid() ? `<button class="btn pale" data-last>지난번 ${esc(whoText(lastKid()))} 선물 보기</button>` : ''),
   missing: () => '<section class="ask"><h1 tabindex="-1">이번 주 목록에 없는 선물이에요</h1><p class="lead">순위가 매주 바뀌어서 빠졌어요. 다른 선물을 골라 보세요.</p><button class="btn" data-go="gender">선물 고르러 가기</button></section>',
-  who: () => `<section class="ask"><h1 tabindex="-1">할머니, 저 몇 살인지 아시죠?</h1><p class="lead">누르면 손주가 갖고 싶은 선물을 말해요. 컴퓨터 목소리예요.</p>
+  who: () => `<section class="ask"><h1 tabindex="-1">할머니, 저 몇 살인지 아시죠?</h1><p class="lead">누르면 손주가 갖고 싶은 선물을 말해요. AI로 만든 목소리예요.</p>
       <ul class="tiles">${AGES.map((o, i) => `<li><button class="tile" data-call="${o.id}"><span class="face" style="background:${TINTS[(i + 1) % 5]}">${pictureOf('age', o.id, i)}</span><span><b>${o.name}</b><small style="display:block">${o.hint}</small></span></button></li>`).join('')}</ul></section>`,
   call: () => {
     const list = callList();
     const i = list[S.n];
     if (!i) return '<section class="ask"><h1 tabindex="-1">할머니, 이제 다 말했어요!</h1><p class="lead">처음부터 다시 듣거나, 그림으로 골라 보세요.</p><div class="stack"><button class="btn call" data-call-n="0">처음부터 다시 듣기</button><button class="btn pale" data-go="gender">그림으로 고르기</button></div></section>';
-    return `<section class="talk"><div class="bubble"><p>${S.n ? '그럼 이건 어때요?' : '할머니, 저 이거요!'}</p><h1 tabindex="-1">${esc(i.name)}</h1><p>${esc(i.desc)}</p></div>
+    return `<section class="talk"><div class="bubble"><p>${intro(S.n)}</p><h1 tabindex="-1">${esc(i.name)}</h1><p>${esc(i.desc)}</p></div>
       <div class="scene2">${portrait(kid())}<span class="gift">${thing(artOf(i), catNo(i) + i.rank)}</span></div>
       <div class="stack"><button class="btn call" data-take="${esc(i.id)}">그래, 이걸로 하자</button><button class="btn pale" data-call-n="${S.n + 1}">다른 거 없니?</button><button class="btn plain" data-again>뭐라고? 다시 말해 줘</button></div>
       ${from(i.cat, `${esc(cat(i.cat).name)} ${i.rank}위`)}</section>`;
@@ -149,7 +172,7 @@ const lazy = new IntersectionObserver((es) => es.forEach((e) => {
 }), { rootMargin: '700px' });
 
 function render(focus = true) {
-  window.speechSynthesis?.cancel();
+  hush();
   sheet.close();
   lazy.disconnect();
   document.body.dataset.view = S.view;
@@ -161,7 +184,8 @@ function render(focus = true) {
   app.querySelectorAll('.row:not([data-lazy]) .rail').forEach(syncArrows);
   scrollTo(0, S.y ?? 0);
   if (focus) app.querySelector('h1')?.focus({ preventScroll: true });
-  if (S.view === 'call' && focus) { const i = callList()[S.n]; if (i) say(line(i, S.n)); }
+  if (S.view === 'call' && focus) { const i = callList()[S.n]; if (i) say(i, S.n); }
+  if (S.view === 'who' && focus) play(['ring-kid'], '할머니, 저예요! 갖고 싶은 거 있어요.');
 }
 const sheet = $('#sheet');
 // 가는 길의 상품 줄이 그때 채워지며 높이가 바뀌므로, 자리를 잡은 뒤 한 번 더 맞춘다.
@@ -234,6 +258,7 @@ document.addEventListener('click', (e) => {
   if (b.id === 'read') {
     if (!window.speechSynthesis) return toast('이 전화기에서는 소리로 읽을 수 없어요.');
     if (speechSynthesis.speaking) return speechSynthesis.cancel();
+    hush();
     const parts = [...app.querySelectorAll('h1,.lead,.tile,.recap span:not(.pic),.row h2,.hero .btn,.ask > .btn,.stack .btn')].map((x) => x.innerText.replace(/\n/g, ', '));
     const u = new SpeechSynthesisUtterance(parts.join('. '));
     u.lang = 'ko-KR'; u.rate = 0.85;
@@ -244,7 +269,7 @@ document.addEventListener('click', (e) => {
   if ('last' in d) return go('shop', { a: lastKid() });
   if (d.call) { navigator.vibrate?.(60); return go('call', { n: 0, a: { gender: 'x', age: d.call, group: 'any', cat: 'any', day: 'any' } }); }
   if (d.callN) return go('call', { n: Number(d.callN) });
-  if ('again' in d) return say(line(callList()[S.n], S.n));
+  if ('again' in d) return say(callList()[S.n], S.n);
   if (d.take) return go('take', { take: d.take });
   if ('shop' in d) return go('shop');
   if (d.pick) return pick(d.pick);

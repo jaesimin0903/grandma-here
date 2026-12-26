@@ -52,7 +52,7 @@ ${font}
 ${symbols(body)}
 <header class="top"><a class="brand" href="/">할머니 이거요!</a></header>
 <main>${body}</main>
-<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a> (${data.week.replace(/-0?/g, '.')} 주간)</p><p>순위는 AI 답변에 자주 나온 차례예요. 판매량이나 품질 순위가 아니에요.</p></footer>
+<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a> (${data.week.replace(/-0?/g, '.')} 주간)</p><p>순위는 AI 답변에 자주 나온 차례예요. 판매량이나 품질 순위가 아니에요.</p><p>손주 목소리: elevenlabs.io (AI 음성)</p></footer>
 <script type="module" src="/page.js"></script>
 </body>
 </html>
