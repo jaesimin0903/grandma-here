@@ -1,0 +1,11 @@
+.env*
+node_modules
+.DS_Store
+.vercel
+video
+# GenRank.com 순위와, 그 순위로 만드는 페이지. 빌드할 때 만든다.
+public/data.json
+public/g
+public/age
+public/why
+public/sitemap.xml

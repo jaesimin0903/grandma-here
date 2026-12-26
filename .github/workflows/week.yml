@@ -1,0 +1,13 @@
+# 한국 지수는 매주 일요일에 측정된다. 월요일 아침(한국 시간 8시 17분)에 사이트를 다시 빌드해 새 주 순위를 받는다.
+name: 새 주 순위로 다시 배포
+on:
+  schedule:
+    - cron: '17 23 * * 0'
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error -X POST "$HOOK"
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}

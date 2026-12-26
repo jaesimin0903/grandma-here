@@ -1,0 +1,13 @@
+{
+  "name": "grandma-here",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/fetch-genrank.mjs",
+    "dev": "python3 scripts/serve.py public 4173",
+    "links": "python3 scripts/serve.py tools 4174",
+    "build": "node scripts/build.mjs",
+    "og": "node scripts/og.mjs",
+    "deploy": "vercel deploy --prod --yes --project grandma-here -Q ~/.vercel-personal"
+  }
+}
