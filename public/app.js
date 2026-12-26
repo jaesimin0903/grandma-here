@@ -54,7 +54,7 @@ function shelves() {
   const score = (c) => (c.key === S.a.cat ? 0 : c.group === S.a.group ? 1 : 2);
   return S.a.group === 'any' ? cats : cats.sort((a, b) => score(a) - score(b));
 }
-// 설명을 직접 쓴 상품 가운데 나이와 취향에 맞는 것을 종류별로 번갈아 고른다.
+// 설명을 따로 쓴 상품 가운데 나이와 취향에 맞는 것을 종류별로 번갈아 고른다.
 function picks() {
   const byCat = new Map();
   for (const i of data.items) {

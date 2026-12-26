@@ -11,17 +11,17 @@
 
 ## 데이터에서 찾은 것
 
-2026년 12월 20일 주에 측정한 질문 52개의 AI 답 312편을 읽었습니다. 받을 아이에게 **이미 있는지 확인하라고 한 답은 1편**이었습니다. 그래서 부모에게 물어보는 단추가 이 서비스의 중심입니다. 센 방법과 한계는 [/why/](https://grandma-here.vercel.app/why/)에, 숫자는 `data/facts.json`에 있습니다.
+2026년 12월 20일 주에 측정한 질문 52개의 AI 답 312편을 읽었습니다. 받을 아이에게 **이미 있는지 확인하라고 한 답은 1편**이었습니다. AI가 거의 말해 주지 않는 이 일을 이 서비스는 단추 하나로 합니다. 세는 코드는 `scripts/count-answers.mjs`(`npm run count`), 센 방법과 한계는 [/why/](https://grandma-here.vercel.app/why/)에, 숫자는 `data/facts.json`에 있습니다.
 
 ## 쓴 GenRank.com API
 
 | 경로 | 쓰는 곳 |
 |---|---|
 | `GET /api/v2/categories/{key}/rankings?language=ko&limit=100` | 선물 종류 25개의 순위. `scripts/fetch-genrank.mjs` |
-| `GET /api/v2/categories/{key}/questions?language=ko` | 선물 종류마다 측정한 질문을 찾음(`/why/`의 분석) |
-| `GET /api/v2/questions/results?language=ko&slugs=…` | AI 답 원문을 읽고 셈(`/why/`의 분석) |
+| `GET /api/v2/categories/{key}/questions?language=ko` | 선물 종류마다 측정한 질문을 찾음(`/why/`의 분석). `scripts/count-answers.mjs --all` |
+| `GET /api/v2/questions/results?language=ko&slugs=…` | AI 답 원문을 읽고 셈(`/why/`의 분석). `scripts/count-answers.mjs` |
 
-순위와 상품 이름은 API 응답입니다. 나이 구분과 쉬운 설명은 `data/catalog.mjs`에 직접 썼습니다. 쿠팡 링크, 사진 배너, 가격은 `public/partners.js`에 있습니다.
+순위와 상품 이름은 API 응답입니다. 나이 구분과 쉬운 설명은 GenRank.com 데이터가 아니라 이 서비스에서 따로 쓴 것으로, `data/catalog.mjs`에 있습니다. 쿠팡 링크, 사진 배너, 가격은 `public/partners.js`에 있습니다.
 
 ## 실행
 
@@ -53,5 +53,9 @@ API 키와 받은 순위 파일은 저장소에 올리지 않습니다.
 | 20초가 넘거나 오류, 빈 목록 | "선물 목록을 불러오지 못했어요"와 다시 불러오기 |
 | 물어본 선물이 이번 주 순위에서 빠짐 | "이번 주 목록에 없는 선물이에요"와 다시 고르기 |
 | 빌드할 때 GenRank.com API 오류 | 저장된 순위로 만들고, 그것도 없으면 배포를 멈춰 이전 화면을 지킴 |
+
+## 쓴 도구
+
+코드, SVG 그림, 쉬운 설명 글, 답변 분석은 Claude Code(Claude Opus 5.6)로 만들었습니다. 무엇을 만들지, 이름, 화면 방향은 사람이 정했습니다. 글꼴은 Pretendard(OFL), 상품 사진과 배너는 쿠팡 파트너스입니다.
 
 출처: GenRank.com. 순위는 AI 답변에 자주 나온 차례이며 판매량이나 품질 순위가 아닙니다.

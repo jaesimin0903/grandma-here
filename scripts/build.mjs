@@ -110,13 +110,13 @@ jobs.push(page('/why/', {
   desc: `선물이 이미 있는지 먼저 확인하라는 말은 AI 답 ${facts.answers}편 중 ${facts.already}편에만 있었어요. 어떻게 셌는지 보여 드려요.`,
   body: `<h1>“이미 있는지 확인하세요”<br>AI 답 ${facts.answers}편 중 ${facts.already}편</h1>
 <p class="lead">AI는 무엇을 살지는 잘 알려 줘요. 그런데 손주가 이미 갖고 있는지 확인하라는 말은 거의 안 해요.</p>
-<p>그래서 선물마다 <b>아이 부모에게 물어보기</b> 단추를 두었어요.</p><a class="btn" href="/">선물 고르러 가기</a>
+<p>여기서는 선물마다 있는 <b>아이 부모에게 물어보기</b> 단추로 바로 확인할 수 있어요.</p><a class="btn" href="/">선물 고르러 가기</a>
 <h2 class="sub">선물을 콕 집어 물은 질문</h2><ul class="ranks">${facts.giftQuestions.map((q) => `<li><a href="https://www.genrank.com/ko-kr/q/${q.slug}" target="_blank" rel="noopener">${esc(q.text)}</a><br>답 ${q.answers}편 중 ${q.already}편</li>`).join('')}</ul>
 <h2 class="sub">이렇게 셌어요</h2><p>GenRank.com이 ${weekText(facts.week)}에 측정한 질문 ${facts.questions}개의 AI 답 ${facts.answers}편을 읽었어요. ‘이미’, ‘중복’, ‘겹치’, ‘가지고 있’ 같은 말이 든 문장을 찾고, 선물 받을 아이에게 같은 것이 있는지 확인하라는 뜻인 것만 남겼어요. 우리가 다루는 선물 종류 일부의 답이라, 모든 AI 답이 그렇다는 뜻은 아니에요.</p>`,
 }));
 await Promise.all(jobs);
 
-const more = `<section id="more"><a class="fact" href="/why/"><b>AI 답 ${facts.answers}편 중 ${facts.already}편</b><span>“이미 있는지 확인하세요”라고 말한 답이에요. 그래서 아이 부모에게 물어보는 단추를 만들었어요.</span></a>
+const more = `<section id="more"><a class="fact" href="/why/"><b>AI 답 ${facts.answers}편 중 ${facts.already}편</b><span>“이미 있는지 확인하세요”라고 말한 답이에요. 여기서는 단추 하나로 아이 부모에게 물어볼 수 있어요.</span></a>
 <h2>나이로 바로 보기</h2><ul class="links">${AGES.map(([id, n]) => `<li><a href="/age/${id}/">${n}</a></li>`).join('')}</ul>
 <h2>종류로 바로 보기</h2><ul class="links">${data.categories.map((c) => `<li><a href="/g/${c.key}/">${esc(c.name)}</a></li>`).join('')}</ul></section>`;
 const fill = (html, name, text) => { const re = new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`); if (!re.test(html)) throw new Error(`${name} 자리가 없습니다`); return html.replace(re, () => `<!--${name}-->${text}<!--/${name}-->`); };

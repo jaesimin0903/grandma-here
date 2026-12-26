@@ -1,4 +1,4 @@
-// 직접 그린 그림. 색은 --a(주색) --b(보조색) --c(포인트)로 바뀐다.
+// 이 서비스용으로 만든 그림. 색은 --a(주색) --b(보조색) --c(포인트)로 바뀐다.
 const A = 'fill="var(--a)"', B = 'fill="var(--b)"', C = 'fill="var(--c)"', K = 'fill="#2B2320"', W = 'fill="#fff"';
 const line = (d, w = 4, col = '#2B2320') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 

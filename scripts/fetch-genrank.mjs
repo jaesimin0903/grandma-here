@@ -39,7 +39,7 @@ for (const c of categories) {
   for (const x of r.rankings) {
     const k = known.get(x.name);
     known.delete(x.name);
-    // 설명과 나이는 직접 쓴 상품에만 있다.
+    // 설명과 나이는 따로 쓴 상품에만 있다.
     out.items.push({ id: `${c.key}~${x.slug ?? x.id}`, cat: c.key, rank: x.rank, name: k?.[1] ?? koreanName(x.name), slug: x.slug ?? undefined, desc: k?.[2], ages: k?.[3], gender: k?.[4] });
   }
   for (const name of known.keys()) missing.push(`${c.name}: ${name}`);
