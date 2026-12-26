@@ -2,6 +2,7 @@
 // 실행: GENRANK_API_KEY=... npm run data   (또는 node --env-file=파일 scripts/fetch-genrank.mjs)
 import { writeFile } from 'node:fs/promises';
 import { groups, categories } from '../data/catalog.mjs';
+import { validate } from './validate.mjs';
 import { koreanName } from '../data/names.mjs';
 
 const key = process.env.GENRANK_API_KEY;
@@ -44,6 +45,6 @@ for (const c of categories) {
   for (const name of known.keys()) missing.push(`${c.name}: ${name}`);
 }
 if (out.items.length < 1000) throw new Error(`상품이 너무 적습니다: ${out.items.length}`);
-await writeFile(new URL('../public/data.json', import.meta.url), JSON.stringify(out));
+await writeFile(new URL('../public/data.json', import.meta.url), JSON.stringify(validate(out)));
 console.log(`카테고리 ${out.categories.length}, 상품 ${out.items.length}, 주차 ${out.week}`);
 if (missing.length) console.log('100위 안에 없는 상품:\n' + missing.join('\n'));

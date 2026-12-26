@@ -2,11 +2,12 @@
 import { readFile, writeFile, mkdir, rm, access } from 'node:fs/promises';
 import { sprite, artOf, thing, portrait, TINTS } from '../public/art.js';
 import { PARTNERS, PRICE_DATE } from '../public/partners.js';
+import { validate } from './validate.mjs';
 import { startHtml, weekText, catUrl, itemUrl } from '../public/start.js';
 
 const SITE = 'https://grandma-here.vercel.app';
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
-const data = JSON.parse(await readFile(pub('data.json'), 'utf8'));
+const data = validate(JSON.parse(await readFile(pub('data.json'), 'utf8')));
 const facts = JSON.parse(await readFile(new URL('../data/facts.json', import.meta.url), 'utf8'));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const week = weekText(data.week);
