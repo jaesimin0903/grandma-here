@@ -1,4 +1,16 @@
-{"week":"2026-12-20","questions":52,"answers":312,"grandparents":0,"averageChars":1063,"already":1,"giftQuestions":[
-{"slug":"baby-toys-best-general-2","text":"어린이날 선물로 인기 있는 장난감 추천해 줘","answers":6,"chars":6026},
-{"slug":"baby-dolls-transactional-character-figure","text":"선물용 캐릭터 피규어 세트 추천해 줘","answers":6,"chars":6547},
-{"slug":"pens-writing-instruments-make-gifts-ko","text":"선물하기 좋은 펜과 필기구는?","answers":6,"chars":6792}]}
+{
+ "week": "2026-12-20",
+ "questions": 52,
+ "answers": 312,
+ "grandparents": 0,
+ "averageChars": 1063,
+ "already": 1,
+ "lego": {
+  "slug": "baby-toys-best-general-2",
+  "question": "어린이날 선물로 인기 있는 장난감 추천해 줘",
+  "model": "Gemini 3.5 Flash-Lite",
+  "quote": "레고 (LEGO) 시리즈: 어린이날 선물 부동의 1위 스테디셀러입니다.",
+  "answers": 7,
+  "withYear": 0
+ }
+}

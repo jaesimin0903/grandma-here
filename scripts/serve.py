@@ -7,4 +7,5 @@ class NoCache(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 folder, port = sys.argv[1], int(sys.argv[2])
+http.server.ThreadingHTTPServer.request_queue_size = 128  # 파일을 한꺼번에 받아도 연결이 끊기지 않게
 http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(NoCache, directory=folder)).serve_forever()

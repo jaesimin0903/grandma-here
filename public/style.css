@@ -143,7 +143,7 @@ footer{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 #more{width:100%;max-width:1120px;margin:0 auto;padding:28px 20px 12px;background:var(--paper);border-radius:28px 28px 0 0}
 body:not([data-view=start]) #more{display:none}
 #more h2,.sub{font-size:1.35rem;font-weight:900;margin:30px 0 10px}
-.fact{display:block;text-decoration:none}.fact b{display:block;font-size:1.9rem;line-height:1.2;font-weight:900;color:var(--red-d);margin-bottom:6px}.fact span{text-decoration:underline;text-underline-offset:5px}
+.fact{display:block;text-decoration:none}.fact b{display:block;font-size:1.75rem;line-height:1.2;font-weight:900;color:var(--red-d);margin-bottom:6px}.fact span{text-decoration:underline;text-underline-offset:5px}
 .links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}.links a{display:flex;align-items:center;min-height:48px;font-weight:700;text-underline-offset:5px}
 .hero .btn+.btn{margin-top:12px}
 .gifts{list-style:none;margin:0;padding:0}.gifts li{border-top:2px solid var(--line);padding:12px 0}.gifts li>a:first-child{display:flex;gap:16px;align-items:center;text-decoration:none}
@@ -171,3 +171,7 @@ body[data-view=who],body[data-view=call]{--page:#8FD6AC}body[data-view=take]{--p
 .srcs{margin:4px 0 0;font-size:.95rem;color:var(--soft)}.srcs a{display:inline-block;padding:6px 10px 6px 0}
 .tops li{padding:10px 0;border-top:2px solid var(--line)}.tops a{text-underline-offset:5px}.tops .g{display:block;font-size:.95rem;color:var(--soft);padding-top:4px}
 @media(min-width:760px){.said ul,.tops{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}}
+.bubble .old{margin-top:10px;padding:8px 12px;border-radius:14px;background:#FFF0C2;font-size:1.05rem;font-weight:700}
+.old-list{list-style:none;margin:22px 0;padding:0}.old-list li{display:flex;gap:16px;padding:16px 0;border-top:1px solid #DDD3C2}.old-list li>b{flex:0 0 3.1em;font-size:1.5rem;line-height:1.25;font-weight:900;color:var(--red-d)}.old-list strong,.old-list small{display:block}.old-list strong{font-size:1.25rem;font-weight:800}.old-list small{font-size:1.05rem}
+blockquote{margin:16px 0;padding:18px 20px;border-radius:22px;background:#fff;font-size:1.2rem;font-weight:700}blockquote cite{display:block;margin-top:8px;font-size:1rem;font-weight:500;font-style:normal}
+.srcs span{white-space:nowrap}

@@ -10,15 +10,19 @@
 
 천천히 보고 싶으면 `그림으로 고르기`로 누구, 나이, 좋아하는 것, 종류, 언제를 골라 선물 가게를 엽니다.
 
+<img src="docs/1-start.jpg" width="190" alt="첫 화면. 손주에게서 전화가 온다"> <img src="docs/2-who.jpg" width="190" alt="손주 나이를 고르는 화면"> <img src="docs/3-call.jpg" width="190" alt="손주가 레고 블록을 말하고, 1932년에 시작한 회사라고 알려 주는 화면"> <img src="docs/4-why.jpg" width="190" alt="40년 넘은 이름을 연도와 출처로 보여 주는 화면">
+
 ## 데이터에서 찾은 것
 
-2026년 12월 20일 주에 측정한 질문 52개의 AI 답 312편을 읽었습니다.
+**요즘 손주 선물 1위, 25개 가운데 15개는 40년 넘은 이름입니다.** (2026년 12월 20일 주)
 
-- **할머니, 할아버지, 손주라는 말은 0번** 나왔습니다. 질문에도 없었습니다.
-- 답 하나가 **평균 1,063자**입니다.
-- 받을 아이에게 이미 있는지 확인하라고 한 답은 **1편**입니다.
+레고 1932년, 산리오 1960년, 강아지 똥 1969년, 라미 사파리 1980년. GenRank.com 순위 1위에 그 이름이 시작된 해를 붙여 보니, 요즘 선물이 할머니에게 다 낯선 것은 아니었습니다. 그래서 전화 화면에서 "할머니도 아실지 몰라요. 1932년에 시작한 회사예요"라고 알려 드립니다.
 
-세는 코드는 `scripts/count-answers.mjs`(`npm run count`), 숫자는 `data/facts.json`, 센 방법과 한계는 [/why/](https://grandma-here.vercel.app/why/)에 있습니다.
+- 연도와 출처는 `public/years.js`에 있고, 빌드할 때 그 주 1위와 맞춰 다시 셉니다.
+- 15개 가운데 4개(AMD, 애플, 삼성 2개)는 회사가 오래됐고 상품은 새것입니다.
+- AI 답 312편 가운데 레고를 말한 답은 7편이고, 레고가 시작된 해를 알려 준 답은 0편입니다. 할머니, 할아버지, 손주라는 말은 312편에 0번 나옵니다.
+
+목록과 AI 답변 원문, 센 방법과 한계는 [/why/](https://grandma-here.vercel.app/why/)에 있습니다. AI 답을 세는 코드는 `scripts/count-answers.mjs`(`npm run count`), 그 숫자는 `data/facts.json`에 있습니다.
 
 ## 화면과 코드
 
@@ -30,7 +34,8 @@
 | 상품마다 따로 열리는 주소 151개 | [/g/products-baby-toys/레고/](https://grandma-here.vercel.app/g/products-baby-toys/%EB%A0%88%EA%B3%A0/) |
 | 나이마다 따로 열리는 주소 5개 | [/age/e/](https://grandma-here.vercel.app/age/e/) |
 | 페이지마다 다른 제목, 설명, 공유 그림 | `scripts/build.mjs`의 `page`, `public/og/` |
-| 느림, 끊김, 오류, 빈 목록 안내 | `public/load.js` |
+| 오래된 이름 알림 | `public/years.js`의 `oldName` |
+| 느림, 끊김, 오류, 빈 목록 안내 | `public/load.js`, `public/index.html`의 `codeFailed` |
 
 ## 쓴 GenRank.com API
 
@@ -40,7 +45,7 @@
 | `GET /api/v2/categories/{key}/questions?language=ko` | 선물 종류마다 측정한 질문을 찾음(`/why/`의 분석). `scripts/count-answers.mjs --all` |
 | `GET /api/v2/questions/results?language=ko&slugs=…` | AI 답 원문을 읽고 셈(`/why/`의 분석). `scripts/count-answers.mjs` |
 
-순위와 상품 이름은 API 응답입니다. 나이 구분과 쉬운 설명은 GenRank.com 데이터가 아니라 이 서비스에서 따로 쓴 것으로, `data/catalog.mjs`에 있습니다. 쿠팡 링크, 사진 배너, 가격은 `public/partners.js`에 있습니다.
+순위와 상품 이름은 API 응답입니다. 나이 구분, 쉬운 설명, 시작된 해는 GenRank.com 데이터가 아니라 이 서비스에서 따로 쓴 것으로, `data/catalog.mjs`와 `public/years.js`에 있습니다. 쿠팡 링크, 사진 배너, 가격은 `public/partners.js`에 있습니다.
 
 ## 실행
 
@@ -65,7 +70,9 @@ API 키와 받은 순위 파일은 저장소에 올리지 않습니다.
 
 ## 안 될 때
 
-목록을 받는 코드와 안내 문구는 `public/load.js`에 있습니다.
+목록을 받는 코드와 안내 문구는 `public/load.js`에 있습니다. 아래 사진은 목록 요청을 실제로 막거나 늦춰서 찍었습니다(`scripts/shots.mjs`).
+
+<img src="docs/error-offline.jpg" width="190" alt="인터넷이 끊겼어요"> <img src="docs/error-server.jpg" width="190" alt="선물 목록을 불러오지 못했어요"> <img src="docs/error-empty.jpg" width="190" alt="이번 주 선물 목록이 비어 있어요"> <img src="docs/error-slow.jpg" width="190" alt="인터넷이 느려요">
 
 | 상황 | 화면 |
 |---|---|
@@ -73,6 +80,7 @@ API 키와 받은 순위 파일은 저장소에 올리지 않습니다.
 | 3초가 넘게 걸림 | "인터넷이 느려요" |
 | 20초가 넘음 | "인터넷이 너무 느려요"와 다시 불러오기 |
 | 인터넷이 끊김 | "인터넷이 끊겼어요"와 다시 불러오기 |
+| 코드 파일을 못 받음 | "인터넷이 끊겼어요"와 다시 불러오기 |
 | 서버 오류 | "선물 목록을 불러오지 못했어요"와 다시 불러오기 |
 | 빈 목록 | "이번 주 선물 목록이 비어 있어요"와 다시 불러오기 |
 | 물어본 선물이 이번 주 순위에서 빠짐 | "이번 주 목록에 없는 선물이에요"와 다시 고르기 |

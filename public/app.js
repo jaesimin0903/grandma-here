@@ -2,6 +2,7 @@ import { artOf, thing, portrait, TINTS } from './art.js';
 import { startHtml, weekText, catUrl, itemUrl } from './start.js';
 import { loadGifts, MESSAGES } from './load.js';
 import { VOICES } from './voices.js';
+import { oldName } from './years.js';
 import { PARTNERS, PRICE_DATE, AGE_BANNERS } from './partners.js';
 
 const GENDERS = [{ id: 'f', name: '손녀' }, { id: 'm', name: '손자' }, { id: 'x', name: '둘 다 보여 주세요', plain: true }];
@@ -79,6 +80,7 @@ const from = (key, text = '순위 보기') => `<a class="from" href="${catUrl(ke
 // 전화 화면. 손주가 선물을 하나씩 말하고, 할머니는 '이걸로 하자'나 '다른 거 없니?'만 누른다.
 const VOICE = { p: 1.9, e: 1.65, t: 1.3, y: 1.1, w: 1 };
 const callList = () => picks(1);
+const known = (i) => { const o = oldName(i, data.week); return o ? `<p class="old">할머니도 아실지 몰라요. ${o.text}</p>` : ''; };
 const intro = (n) => (n ? '그럼 이건 어때요?' : '할머니, 저 이거요!');
 const talk = (i) => `${i.name}. ${i.desc}`;
 // 미리 만든 손주 목소리를 차례로 튼다. 녹음이 없거나 못 틀면 전화기의 음성 합성으로 읽는다.
@@ -120,7 +122,7 @@ const V = {
     const list = callList();
     const i = list[S.n];
     if (!i) return '<section class="ask"><h1 tabindex="-1">할머니, 이제 다 말했어요!</h1><p class="lead">처음부터 다시 듣거나, 그림으로 골라 보세요.</p><div class="stack"><button class="btn call" data-call-n="0">처음부터 다시 듣기</button><button class="btn pale" data-go="gender">그림으로 고르기</button></div></section>';
-    return `<section class="talk"><div class="bubble"><p>${intro(S.n)}</p><h1 tabindex="-1">${esc(i.name)}</h1><p>${esc(i.desc)}</p></div>
+    return `<section class="talk"><div class="bubble"><p>${intro(S.n)}</p><h1 tabindex="-1">${esc(i.name)}</h1><p>${esc(i.desc)}</p>${known(i)}</div>
       <div class="scene2">${portrait(kid())}<span class="gift">${thing(artOf(i), catNo(i) + i.rank)}</span></div>
       <div class="stack"><button class="btn call" data-take="${esc(i.id)}">그래, 이걸로 하자</button><button class="btn pale" data-call-n="${S.n + 1}">다른 거 없니?</button><button class="btn plain" data-again>뭐라고? 다시 말해 줘</button></div>
       ${from(i.cat, `${esc(cat(i.cat).name)} ${i.rank}위`)}</section>`;

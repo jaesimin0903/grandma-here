@@ -3,8 +3,9 @@ import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { sprite, thing, portrait, TINTS } from '../public/art.js';
+import { oldName } from '../public/years.js';
 const data = JSON.parse(await readFile(new URL('../public/data.json', import.meta.url), 'utf8'));
-const facts = JSON.parse(await readFile(new URL('../data/facts.json', import.meta.url), 'utf8'));
+const old = data.categories.filter((c) => oldName(data.items.find((i) => i.cat === c.key), data.week)).length;
 const PORT = 9377, dir = await mkdtemp(`${tmpdir()}/og-`);
 const chrome = spawn(process.env.CHROME, ['--headless', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`, '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 let tab; for (let i = 0; i < 40 && !tab; i++) { await new Promise((r) => setTimeout(r, 150)); tab = await fetch(`http://127.0.0.1:${PORT}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === 'page'), () => null); }
@@ -14,7 +15,7 @@ const cdp = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
 const { frameTree } = await cdp('Page.getFrameTree');
 const AGES = { p: '유치원생', e: '초등학생', t: '중학생, 고등학생', y: '20대', w: '30대' };
-const list = [['home', '#FFC93C', '할머니, 저예요!<br>갖고 싶은 거 있어요', portrait('ef')], ['why', '#FFB6C2', `AI 답 ${facts.answers}편에<br>‘할머니’는 ${facts.grandparents}번`, portrait('grandma')],
+const list = [['home', '#FFC93C', '할머니, 저예요!<br>갖고 싶은 거 있어요', portrait('ef')], ['why', '#FFB6C2', `요즘 선물 1위 ${old}개는<br>40년 넘은 이름`, portrait('grandma')],
   ...Object.entries(AGES).map(([k, n]) => [`age-${k}`, '#8CCBF2', `${n}<br>손주 선물`, portrait(`${k}f`)]),
   ...data.categories.flatMap((c, n) => [[c.key, TINTS[n % 5], `손주 선물<br>${c.name}`, thing(c.key, n)], [`i/${c.key}`, '#FFC93C', `이거 어때?<br>${c.name}`, thing(c.key, n)]])];
 await mkdir(new URL('../public/og/i/', import.meta.url), { recursive: true });

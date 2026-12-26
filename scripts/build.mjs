@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, rm, access } from 'node:fs/promises';
 import { sprite, artOf, thing, portrait, TINTS } from '../public/art.js';
 import { PARTNERS, PRICE_DATE } from '../public/partners.js';
 import { validate } from './validate.mjs';
+import { oldName } from '../public/years.js';
 import { startHtml, weekText, catUrl, itemUrl } from '../public/start.js';
 
 const SITE = 'https://grandma-here.vercel.app';
@@ -105,16 +106,21 @@ for (const [id, name, hint] of AGES) {
 ${cats.map((c) => `<h2 class="sub">${esc(c.name)}</h2><p class="from"><a href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${week} 순위</a></p><ul class="gifts">${written.filter((i) => i.cat === c.key && i.ages.includes(id)).slice(0, 4).map(giftRow).join('')}</ul>`).join('')}`,
   }));
 }
+const tops = data.categories.map((c) => { const i = itemsOf(c.key)[0]; return { c, i, o: oldName(i, data.week) }; });
+const old = tops.filter((t) => t.o).sort((a, b) => a.o.year - b.o.year);
+const oldTitle = `요즘 손주 선물 1위, ${tops.length}개 가운데 ${old.length}개는 40년 넘은 이름`;
+const fresh = [...new Set(old.filter((t) => t.o.fresh).map((t) => t.i.name))];
 jobs.push(page('/why/', {
-  title: `AI 답 ${facts.answers}편에 ‘할머니’는 ${facts.grandparents}번`, image: 'why',
-  desc: `선물과 상품을 추천한 AI 답 ${facts.answers}편을 읽었어요. 할머니, 할아버지, 손주라는 말은 ${facts.grandparents}번 나왔어요. 어떻게 셌는지 보여 드려요.`,
-  body: `<h1>AI 답 ${facts.answers}편에<br>‘할머니’는 ${facts.grandparents}번</h1>
-<p class="lead">할아버지, 조부모, 손주, 손녀, 손자도 한 번도 안 나왔어요. 물어본 말에도 할머니는 없었으니, 할머니가 쓰시려면 누군가 쉬운 말로 옮겨 드려야 해요.</p>
-<h2 class="sub">너무 길어요</h2><p>답 하나가 평균 ${facts.averageChars.toLocaleString('ko-KR')}자예요. 선물을 콕 집어 물은 질문마다 AI 여섯 곳의 답을 합치면 이만큼이에요.</p>
-<ul class="ranks">${facts.giftQuestions.map((q) => `<li><a href="https://www.genrank.com/ko-kr/q/${q.slug}" target="_blank" rel="noopener">${esc(q.text)}</a><br>답 ${q.answers}편, ${q.chars.toLocaleString('ko-KR')}자</li>`).join('')}</ul>
-<h2 class="sub">이미 있는지는 안 물어봐요</h2><p>선물 받을 아이에게 같은 것이 있는지 확인하라고 한 답은 ${facts.answers}편 가운데 ${facts.already}편이었어요.</p>
-<h2 class="sub">여기서는 전화로 들어요</h2><p>여기서는 손주 또래가 한 번에 하나씩, 쉬운 말로 선물을 말해요. 고르면 이미 있는지 아이 부모에게 물어볼 수 있어요.</p><a class="btn" href="/">전화 받으러 가기</a>
-<h2 class="sub">이렇게 셌어요</h2><p>GenRank.com이 ${weekText(facts.week)}에 측정한 질문 ${facts.questions}개의 AI 답 ${facts.answers}편을 읽었어요. 링크 주소와 꾸밈 기호를 뺀 글자를 셌고, 같은 것이 있는지 확인하라는 문장은 직접 읽어 뜻을 확인했어요. 우리가 다루는 종류 일부의 답이라, 모든 AI 답이 그렇다는 뜻은 아니에요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/count-answers.mjs">세는 코드 보기</a></p>`,
+  title: oldTitle, image: 'why',
+  desc: `${old.slice(-6).map((t) => `${t.i.name} ${t.o.year}년`).join(', ')}. 요즘 AI가 추천하는 선물 1위에는 할머니도 아실 이름이 많아요. 해마다 출처를 달았어요.`,
+  body: `<h1>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</h1>
+<p class="lead">선물 종류 ${tops.length}개의 1위를 찾아봤더니 ${old.length}개가 40년 넘은 이름이었어요. 요즘 것이라고 다 낯설지는 않아요.</p>
+<ul class="old-list">${old.map(({ c, i, o }) => `<li><b>${o.year}</b><span><strong>${esc(i.name)}</strong><small>${o.text}${o.fresh ? ' 상품은 새로 나온 것이에요.' : ''}</small><span class="srcs"><a href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${esc(c.name)} 1위</a> <a href="${esc(o.source)}" target="_blank" rel="noopener">연도 출처</a> <span>${week}</span></span></span></li>`).join('')}</ul>
+<h2 class="sub">레고를 추천한 AI 답에는 이 말이 없었어요</h2><p>“${esc(facts.lego.question)}”라고 물은 답이에요.</p>
+<blockquote>${esc(facts.lego.quote)}<cite>${esc(facts.lego.model)}, <a href="https://www.genrank.com/ko-kr/q/${facts.lego.slug}" target="_blank" rel="noopener">GenRank.com 답변 원문</a></cite></blockquote>
+<p>우리가 읽은 답 ${facts.answers}편 가운데 레고를 말한 답은 ${facts.lego.answers}편이에요. 레고가 언제 시작했는지 알려 준 답은 ${facts.lego.withYear}편이었어요. 할머니, 할아버지, 손주라는 말은 ${facts.answers}편에 ${facts.grandparents}번 나왔고, 답 하나는 평균 ${facts.averageChars.toLocaleString('ko-KR')}자였어요. 여기서는 손주가 전화로 한 번에 하나씩, 짧게 말해요.</p><a class="btn" href="/">전화 받으러 가기</a>
+<h2 class="sub">이렇게 셌어요</h2><p>1위는 GenRank.com이 ${week}에 측정한 순위예요. AI 답변에 가장 자주 나왔다는 뜻이고 가장 많이 팔렸다는 뜻은 아니에요. 해는 상품 이름에 든 회사, 만년필, 이야기가 시작된 해예요.${fresh.length ? ` ${fresh.map(esc).join(', ')}처럼 회사는 오래됐지만 상품은 새것인 이름도 ${old.filter((t) => t.o.fresh).length}개 들어 있어요.` : ''} 출처를 찾지 못한 이름은 세지 않았어요.</p>
+<p>AI 답은 ${weekText(facts.week)}에 측정한 질문 ${facts.questions}개의 답 ${facts.answers}편을 읽었어요. 우리가 다루는 종류 일부의 답이에요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/public/years.js">연도와 출처</a>, <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/count-answers.mjs">세는 코드</a></p>`,
 }));
 await Promise.all(jobs);
 
@@ -124,7 +130,7 @@ const ageGifts = (id) => {
   return written.filter((i) => i.ages.includes(id)).sort((a, b) => a.rank - b.rank).filter((i) => !seen.has(i.cat) && seen.add(i.cat)).slice(0, 3);
 };
 const said = (i) => { const c = data.categories.find((x) => x.key === i.cat); return `<li><a class="what" href="${pathOf(i)}"><span class="mini" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</span><span><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></span></a><p class="srcs"><a href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${esc(c.name)} ${i.rank}위</a> <a href="${itemUrl(i.slug)}" target="_blank" rel="noopener">${esc(i.name)} 순위</a> <span>${week}</span></p></li>`; };
-const more = `<section id="more"><a class="fact" href="/why/"><b>AI 답 ${facts.answers}편에<br>‘할머니’는 ${facts.grandparents}번</b><span>선물과 상품을 추천한 답을 모두 읽어 봤어요. 할아버지, 손주라는 말도 없었고 답 하나가 평균 ${facts.averageChars.toLocaleString('ko-KR')}자였어요. 여기서는 전화로 하나씩 짧게 들어요.</span></a>
+const more = `<section id="more"><a class="fact" href="/why/"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => `${esc(t.i.name)} ${t.o.year}년`).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span></a>
 <h2>이번 주 손주들이 전화로 말할 선물</h2>${AGES.map(([id, n, hint]) => `<section class="said"><h3>${portrait(`${id}f`)}<a href="/age/${id}/">${n}<small>${hint}</small></a></h3><ul>${ageGifts(id).map(said).join('')}</ul></section>`).join('')}
 <h2>종류마다 1위는</h2><ul class="tops">${data.categories.map((c) => { const i = itemsOf(c.key)[0]; return `<li><a href="/g/${c.key}/">${esc(c.name)}</a> <b>${esc(i.name)}</b> <a class="g" href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${week} 순위</a></li>`; }).join('')}</ul></section>`;
 const fill = (html, name, text) => { const re = new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`); if (!re.test(html)) throw new Error(`${name} 자리가 없습니다`); return html.replace(re, () => `<!--${name}-->${text}<!--/${name}-->`); };
