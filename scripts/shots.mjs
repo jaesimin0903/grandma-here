@@ -33,6 +33,9 @@ await open('/', '!!history.state'); await shot('1-start');
 await tap('[data-go=who]', 'who'); await shot('2-who');
 await tap('[data-call=e]', 'call'); await shot('3-call');
 await open('/why/', "document.readyState === 'complete'"); await shot('4-why');
+mode = ''; await open('/', '!!history.state'); await tap('[data-go=birth]', 'birth');
+for (const sel of ['[data-b=age][data-v=e]', '[data-b=m][data-v="3"]', '[data-b=d][data-v="14"]']) await tap(sel, 'birth');
+await shot('5-birthday');
 for (mode of ['offline', 'server', 'empty']) { await open('/', "document.body.dataset.view === 'error'"); await shot(`error-${mode}`); }
 mode = 'code'; await open('/', "document.body.dataset.view === 'error'"); console.log('코드 파일을 못 받았을 때도 안내함');
 mode = 'slow'; await open('/', "document.querySelector('.toast, #toast')?.textContent.includes('느려요')"); await shot('error-slow');

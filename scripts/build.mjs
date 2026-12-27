@@ -4,7 +4,8 @@ import { sprite, artOf, thing, portrait, TINTS } from '../public/art.js';
 import { PARTNERS, PRICE_DATE } from '../public/partners.js';
 import { validate } from './validate.mjs';
 import { oldName } from '../public/years.js';
-import { startHtml, weekText, catUrl, itemUrl } from '../public/start.js';
+import { startHtml, weekText, catUrl, itemUrl, rankTag, rankPage } from '../public/start.js';
+import { DAYS_IN, calFile, icsText } from '../public/birthday.js';
 
 const SITE = 'https://grandma-here.vercel.app';
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
@@ -63,9 +64,9 @@ ${symbols(body)}
   await writeFile(new URL('index.html', dir), html);
 }
 
-for (const d of ['g/', 'age/', 'why/']) await rm(pub(d), { recursive: true, force: true });
+for (const d of ['g/', 'age/', 'why/', 'cal/']) await rm(pub(d), { recursive: true, force: true });
 const jobs = [];
-const rankLink = (i) => `<a class="src" href="${itemUrl(i.slug)}" target="_blank" rel="noopener">GenRank.com ${week} ${i.rank}위</a>`;
+const rankLink = (i) => rankTag(itemUrl(i.slug), i.rank, esc(data.categories.find((c) => c.key === i.cat).name), data.week);
 const giftRow = (i) => `<li><a href="${pathOf(i)}"><span class="mini" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</span><span><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></span></a>${rankLink(i)}</li>`;
 
 for (const c of data.categories) {
@@ -75,7 +76,7 @@ for (const c of data.categories) {
     title: `손주 선물 ${c.name}: ${known.slice(0, 3).map((i) => i.name).join(', ')}`,
     desc: `손주에게 줄 ${c.name}, 무엇이 있는지 쉬운 말로 알려 드려요. ${c.hint}. ${known.slice(0, 4).map((i) => i.name).join(', ')} 등 ${items.length}가지.`,
     image: c.key,
-    body: `<h1>손주 선물, ${esc(c.name)}</h1><p class="lead">${esc(c.hint)}</p><p class="from"><a href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${week} 순위</a>를 보고 골랐어요.</p>
+    body: `<h1>손주 선물, ${esc(c.name)}</h1><p class="lead">${esc(c.hint)}</p>${rankPage(c.key, esc(c.name), data.week)}
 <a class="btn" href="/">우리 손주에게 맞춰 고르기</a>
 <h2 class="sub">쉬운 말로 풀어 봤어요</h2><ul class="gifts">${known.map(giftRow).join('')}</ul>
 <h2 class="sub">1위부터 ${items.length}위까지</h2><ol class="ranks">${items.map((i) => `<li value="${i.rank}">${i.slug ? `<a href="${itemUrl(i.slug)}" target="_blank" rel="noopener">${esc(i.name)}</a>` : esc(i.name)}</li>`).join('')}</ol>`,
@@ -91,7 +92,7 @@ for (const i of written) {
     desc: `${i.name}: ${i.desc} ${who} 손주에게 어울려요. 이미 있는지 아이 부모에게 바로 물어볼 수 있어요.`,
     image: `i/${i.cat}`,
     body: `${p ? FEE : ''}<article class="one">${p?.banner ? `<div class="banner"><iframe src="${esc(p.banner)}" title="${esc(i.name)} 쿠팡 상품" width="120" height="240" loading="lazy" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>` : `<div class="pic-box" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</div>`}
-<p class="from"><a href="/g/${c.key}/">${esc(c.name)}</a></p><h1>${esc(i.name)}</h1><p class="lead">${esc(i.desc)}</p>
+<p class="crumb"><a href="/g/${c.key}/">${esc(c.name)}</a></p><h1>${esc(i.name)}</h1><p class="lead">${esc(i.desc)}</p>
 <p>${esc(who)} 손주에게 어울려요. ${esc(c.hint)}.</p>${p?.price ? `<p class="price">약 ${p.price.toLocaleString('ko-KR')}원<small>${PRICE_DATE} 기준</small></p>` : ''}
 <div class="stack"><button class="btn dark" data-ask="${esc(i.id)}" data-name="${esc(i.name)}">아이 부모에게 물어보기</button><a class="btn" href="${esc(p?.url ?? `https://www.coupang.com/np/search?q=${encodeURIComponent(i.name)}`)}" target="_blank" rel="noopener${p?.url ? ' sponsored' : ''}">쿠팡에서 보기</a></div>${rankLink(i)}</article>
 ${others.length ? `<h2 class="sub">비슷한 나이에 주는 다른 ${esc(c.name)}</h2><ul class="gifts">${others.map(giftRow).join('')}</ul>` : ''}`,
@@ -103,7 +104,7 @@ for (const [id, name, hint] of AGES) {
     title: `${name} 손주 선물`, image: `age-${id}`,
     desc: `${name}(${hint}) 손주에게 줄 선물을 종류별로 모았어요. ${cats.slice(0, 5).map((c) => c.name).join(', ')} 등 ${cats.length}가지 종류.`,
     body: `<section class="sign"><div><h1>${esc(name)}<br>손주 선물</h1></div>${portrait(`${id}f`)}</section><a class="btn" href="/?age=${id}">우리 손주에게 맞춰 고르기</a>
-${cats.map((c) => `<h2 class="sub">${esc(c.name)}</h2><p class="from"><a href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${week} 순위</a></p><ul class="gifts">${written.filter((i) => i.cat === c.key && i.ages.includes(id)).slice(0, 4).map(giftRow).join('')}</ul>`).join('')}`,
+${cats.map((c) => `<h2 class="sub">${esc(c.name)}</h2>${rankPage(c.key, esc(c.name), data.week)}<ul class="gifts">${written.filter((i) => i.cat === c.key && i.ages.includes(id)).slice(0, 4).map(giftRow).join('')}</ul>`).join('')}`,
   }));
 }
 const tops = data.categories.map((c) => { const i = itemsOf(c.key)[0]; return { c, i, o: oldName(i, data.week) }; });
@@ -123,15 +124,17 @@ jobs.push(page('/why/', {
 <p>AI 답은 ${weekText(facts.week)}에 측정한 질문 ${facts.questions}개의 답 ${facts.answers}편을 읽었어요. 우리가 다루는 종류 일부의 답이에요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/public/years.js">연도와 출처</a>, <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/count-answers.mjs">세는 코드</a></p>`,
 }));
 await Promise.all(jobs);
+await mkdir(pub('cal/'), { recursive: true });
+for (const [age] of AGES) for (const [m, days] of DAYS_IN.entries()) await Promise.all(Array.from({ length: days }, (_, d) => writeFile(pub(calFile(age, m + 1, d + 1).slice(1)), icsText(age, m + 1, d + 1))));
 
 // 첫 화면 HTML에도 실제 순위를 넣는다. 나이마다 종류가 다른 선물 세 가지.
 const ageGifts = (id) => {
   const seen = new Set();
   return written.filter((i) => i.ages.includes(id)).sort((a, b) => a.rank - b.rank).filter((i) => !seen.has(i.cat) && seen.add(i.cat)).slice(0, 3);
 };
-const said = (i) => { const c = data.categories.find((x) => x.key === i.cat); return `<li><a class="what" href="${pathOf(i)}"><span class="mini" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</span><span><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></span></a><p class="srcs"><a href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${esc(c.name)} ${i.rank}위</a> <a href="${itemUrl(i.slug)}" target="_blank" rel="noopener">${esc(i.name)} 순위</a> <span>${week}</span></p></li>`; };
-const more = `<section id="more"><a class="fact" href="/why/"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => `${esc(t.i.name)} ${t.o.year}년`).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span></a>
-<h2>이번 주 손주들이 전화로 말할 선물</h2>${AGES.map(([id, n, hint]) => `<section class="said"><h3>${portrait(`${id}f`)}<a href="/age/${id}/">${n}<small>${hint}</small></a></h3><ul>${ageGifts(id).map(said).join('')}</ul></section>`).join('')}
+const said = (i) => { const c = data.categories.find((x) => x.key === i.cat); return `<li><a class="what" href="${pathOf(i)}"><span class="mini" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</span><span><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></span></a>${rankTag(catUrl(c.key), i.rank, esc(c.name), data.week)}</li>`; };
+const more = `<section id="more"><a class="fact" href="/why/"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => `${esc(t.i.name)} ${t.o.year}년`).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span><em>40년 넘은 이름 모두 보기</em></a>
+<h2>이번 주 손주가 말할 선물</h2>${AGES.map(([id, n, hint]) => `<section class="said"><h3>${portrait(`${id}f`)}<a href="/age/${id}/">${n}<small>${hint}</small></a></h3><ul>${ageGifts(id).map(said).join('')}</ul></section>`).join('')}
 <h2>종류마다 1위는</h2><ul class="tops">${data.categories.map((c) => { const i = itemsOf(c.key)[0]; return `<li><a href="/g/${c.key}/">${esc(c.name)}</a> <b>${esc(i.name)}</b> <a class="g" href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${week} 순위</a></li>`; }).join('')}</ul></section>`;
 const fill = (html, name, text) => { const re = new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`); if (!re.test(html)) throw new Error(`${name} 자리가 없습니다`); return html.replace(re, () => `<!--${name}-->${text}<!--/${name}-->`); };
 let out = fill(home, 'START', startHtml());

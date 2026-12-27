@@ -7,10 +7,11 @@
 1. `전화 받기`를 누르고 손주 나이를 고릅니다.
 2. 손주 또래가 GenRank.com 순위의 선물을 쉬운 말로 하나씩 말합니다(미리 만든 AI 목소리, 녹음이 없는 상품은 휴대폰의 음성 합성). `다른 거 없니?`를 누르면 다음 선물을 말합니다.
 3. `그래, 이걸로 하자`를 누르면 이미 있는지 아이 부모에게 링크로 물어보고, 쿠팡에서 봅니다. 부모는 한 번 눌러 답합니다.
+4. 손주 생일을 고르면 휴대폰 달력에 넣을 일정을 만들어 줍니다. 해마다 생일 2주 전에 알림이 오고, 그 주소를 누르면 손주에게서 다시 전화가 옵니다. 첫 화면에는 생일까지 남은 날이 나옵니다.
 
 천천히 보고 싶으면 `그림으로 고르기`로 누구, 나이, 좋아하는 것, 종류, 언제를 골라 선물 가게를 엽니다.
 
-<img src="docs/1-start.jpg" width="190" alt="첫 화면. 손주에게서 전화가 온다"> <img src="docs/2-who.jpg" width="190" alt="손주 나이를 고르는 화면"> <img src="docs/3-call.jpg" width="190" alt="손주가 레고 블록을 말하고, 1932년에 시작한 회사라고 알려 주는 화면"> <img src="docs/4-why.jpg" width="190" alt="40년 넘은 이름을 연도와 출처로 보여 주는 화면">
+<img src="docs/1-start.jpg" width="190" alt="첫 화면. 손주에게서 전화가 온다"> <img src="docs/2-who.jpg" width="190" alt="손주 나이를 고르는 화면"> <img src="docs/3-call.jpg" width="190" alt="손주가 레고 블록을 말하고, 1932년에 시작한 회사라고 알려 주는 화면"> <img src="docs/4-why.jpg" width="190" alt="40년 넘은 이름을 연도와 출처로 보여 주는 화면"> <img src="docs/5-birthday.jpg" width="190" alt="손주 생일까지 남은 날과 달력에 넣는 단추">
 
 ## 데이터에서 찾은 것
 
@@ -34,6 +35,8 @@
 | 상품마다 따로 열리는 주소 151개 | [/g/products-baby-toys/레고/](https://grandma-here.vercel.app/g/products-baby-toys/%EB%A0%88%EA%B3%A0/) |
 | 나이마다 따로 열리는 주소 5개 | [/age/e/](https://grandma-here.vercel.app/age/e/) |
 | 페이지마다 다른 제목, 설명, 공유 그림 | `scripts/build.mjs`의 `page`, `public/og/` |
+| 상품마다 붙는 순위, 측정 주, GenRank.com 링크 | `public/start.js`의 `rankTag`, `rankPage` |
+| 생일 2주 전 알림(.ics 파일, 구글 달력) | `public/birthday.js`, `public/app.js`의 `birth` |
 | 오래된 이름 알림 | `public/years.js`의 `oldName` |
 | 느림, 끊김, 오류, 빈 목록 안내 | `public/load.js`, `public/index.html`의 `codeFailed` |
 

@@ -1,5 +1,6 @@
 import { artOf, thing, portrait, TINTS } from './art.js';
-import { startHtml, weekText, catUrl, itemUrl } from './start.js';
+import { startHtml, itemUrl, rankTag, rankPage } from './start.js';
+import { DAYS_IN, remindOn, daysLeft, calFile, googleUrl } from './birthday.js';
 import { loadGifts, MESSAGES } from './load.js';
 import { VOICES } from './voices.js';
 import { oldName } from './years.js';
@@ -41,13 +42,14 @@ const pictureOf = (step, id, n) => {
 const shopUrl = (i) => PARTNERS[i.id]?.url ?? `https://www.coupang.com/np/search?q=${encodeURIComponent(i.name)}`;
 const shopLink = (i, cls = '') => `<a class="btn ${cls}" href="${esc(shopUrl(i))}" target="_blank" rel="noopener${PARTNERS[i.id]?.url ? ' sponsored' : ''}" aria-label="${esc(i.name)} 쿠팡에서 보기">쿠팡에서 보기</a>`;
 const catNo = (i) => data.categories.findIndex((c) => c.key === i.cat);
-const picBox = (i) => { const n = catNo(i) + i.rank; return `<span class="pic-box" style="background:${TINTS[n % 5]}">${thing(artOf(i), n)}<span class="no ${i.rank < 4 ? 'top3' : ''}">${i.rank}위</span></span>`; };
+const picBox = (i) => { const n = catNo(i) + i.rank; return `<span class="pic-box" style="background:${TINTS[n % 5]}">${thing(artOf(i), n)}</span>`; };
+const tag = (i, wide) => rankTag(itemUrl(i.slug), i.rank, wide ? esc(cat(i.cat).name) : '', data.week);
 const FEE = '<p class="fee">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
 // 쿠팡 배너에는 사진과 이름이 들어 있고(가격은 없음) 누르면 쿠팡으로 간다.
-const banner = (i) => (PARTNERS[i.id]?.banner ? `<div class="banner"><iframe src="${esc(PARTNERS[i.id].banner)}" title="${esc(i.name)} 쿠팡 상품" width="120" height="240" loading="lazy" scrolling="no" referrerpolicy="unsafe-url"></iframe><span class="no ${i.rank < 4 ? 'top3' : ''}">${i.rank}위</span></div>` : '');
+const banner = (i) => (PARTNERS[i.id]?.banner ? `<div class="banner"><iframe src="${esc(PARTNERS[i.id].banner)}" title="${esc(i.name)} 쿠팡 상품" width="120" height="240" loading="lazy" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>` : '');
 const price = (i) => (PARTNERS[i.id]?.price ? `<span class="price">약 ${PARTNERS[i.id].price.toLocaleString('ko-KR')}원<small>${PRICE_DATE} 기준</small></span>` : '');
 const ageBanner = () => (AGE_BANNERS[S.a.age] ? `<section class="row ad"><div class="row-head"><div><h2>쿠팡 인기 상품</h2><p>쿠팡이 고른 광고예요. 순위와는 달라요.</p></div></div><iframe src="${esc(AGE_BANNERS[S.a.age])}" title="쿠팡 인기 상품 광고" width="300" height="250" loading="lazy" scrolling="no" referrerpolicy="unsafe-url"></iframe></section>` : '');
-const card = (i, where) => `<li><article class="card">${banner(i)}<button class="open" data-open="${esc(i.id)}">${banner(i) ? '' : picBox(i)}<b>${esc(i.name)}</b>${where ? `<small>${esc(cat(i.cat).name)}</small>` : ''}${price(i)}</button>${shopLink(i)}</article></li>`;
+const card = (i, where) => `<li><article class="card">${tag(i)}${banner(i)}<button class="open" data-open="${esc(i.id)}">${banner(i) ? '' : picBox(i)}<b>${esc(i.name)}</b>${where ? `<small>${esc(cat(i.cat).name)}</small>` : ''}${price(i)}</button>${shopLink(i)}</article></li>`;
 
 const hasPartner = (key) => Object.keys(PARTNERS).some((id) => id.startsWith(`${key}~`));
 
@@ -76,7 +78,7 @@ const whoText = (a) => `${find(AGES, a.age).name} ${{ f: '손녀', m: '손자', 
 function lastKid() {
   try { const a = JSON.parse(localStorage.getItem('last')); return data && find(AGES, a?.age) && find(GENDERS, a.gender) && find(DAYS, a.day) && (a.group === 'any' || find(data.groups, a.group)) && (a.cat === 'any' || cat(a.cat)) ? a : null; } catch { return null; }
 }
-const from = (key, text = '순위 보기') => `<a class="from" href="${catUrl(key)}" target="_blank" rel="noopener">GenRank.com ${weekText(data.week)} ${text}</a>`;
+const from = (key) => rankPage(key, esc(cat(key).name), data.week);
 // 전화 화면. 손주가 선물을 하나씩 말하고, 할머니는 '이걸로 하자'나 '다른 거 없니?'만 누른다.
 const VOICE = { p: 1.9, e: 1.65, t: 1.3, y: 1.1, w: 1 };
 const callList = () => picks(1);
@@ -111,10 +113,21 @@ function say(i, n) {
   const kid = 'pe'.includes(S.a.age) ? '-kid' : '';
   play([`${n ? 'next' : 'hello'}${kid}`, `${clip[0]}${kid}`], text);
 }
+const wideCard = (i, id = '') => `<article class="card flat">${tag(i, true)}<div class="side">${banner(i) || picBox(i)}<div><h2${id}>${esc(i.name)}</h2><p>${esc(i.desc ?? cat(i.cat).hint)}</p>${price(i)}</div></div></article>`;
+// 손주 생일은 이 전화기에 적어 두고, 다시 왔을 때 첫 화면에 남은 날을 보여 준다.
+const savedBirth = () => { try { const b = JSON.parse(localStorage.getItem('birth')); return find(AGES, b?.age) && b.d >= 1 && b.d <= DAYS_IN[b.m - 1] ? b : null; } catch { return null; } };
+function birthButton() {
+  const b = savedBirth();
+  if (!b) return undefined;
+  const n = daysLeft(b.m, b.d);
+  const kidName = `${find(AGES, b.age).name} 손주`;
+  if (n > 14) return `<button class="btn pale" data-go="birth">${kidName} 생일까지 ${n}일</button>`;
+  return `<button class="btn dark" data-call="${b.age}">${n ? `${kidName} 생일 ${n}일 전! 선물 듣기` : `오늘은 ${kidName} 생일! 선물 듣기`}</button>`;
+}
 const arrows = '<div class="arrows"><button data-slide="-1" disabled>이전</button><button data-slide="1">다음</button></div>';
 
 const V = {
-  start: () => startHtml(lastKid() ? `<button class="btn pale" data-last>지난번 ${esc(whoText(lastKid()))} 선물 보기</button>` : ''),
+  start: () => startHtml(lastKid() ? `<button class="btn pale" data-last>지난번 ${esc(whoText(lastKid()))} 선물 보기</button>` : '', birthButton()),
   missing: () => '<section class="ask"><h1 tabindex="-1">이번 주 목록에 없는 선물이에요</h1><p class="lead">순위가 매주 바뀌어서 빠졌어요. 다른 선물을 골라 보세요.</p><button class="btn" data-go="gender">선물 고르러 가기</button></section>',
   who: () => `<section class="ask"><h1 tabindex="-1">할머니, 저 몇 살인지 아시죠?</h1><p class="lead">누르면 손주가 갖고 싶은 선물을 말해요. AI로 만든 목소리예요.</p>
       <ul class="tiles">${AGES.map((o, i) => `<li><button class="tile" data-call="${o.id}"><span class="face" style="background:${TINTS[(i + 1) % 5]}">${pictureOf('age', o.id, i)}</span><span><b>${o.name}</b><small style="display:block">${o.hint}</small></span></button></li>`).join('')}</ul></section>`,
@@ -125,13 +138,26 @@ const V = {
     return `<section class="talk"><div class="bubble"><p>${intro(S.n)}</p><h1 tabindex="-1">${esc(i.name)}</h1><p>${esc(i.desc)}</p>${known(i)}</div>
       <div class="scene2">${portrait(kid())}<span class="gift">${thing(artOf(i), catNo(i) + i.rank)}</span></div>
       <div class="stack"><button class="btn call" data-take="${esc(i.id)}">그래, 이걸로 하자</button><button class="btn pale" data-call-n="${S.n + 1}">다른 거 없니?</button><button class="btn plain" data-again>뭐라고? 다시 말해 줘</button></div>
-      ${from(i.cat, `${esc(cat(i.cat).name)} ${i.rank}위`)}</section>`;
+      ${tag(i, true)}</section>`;
   },
   take: () => {
     const i = find(data.items, S.take);
-    return `${PARTNERS[i.id] ? FEE : ''}<section class="ask"><h1 tabindex="-1">할머니 최고! 고마워요</h1><p class="lead">사기 전에 이미 있는지 아이 부모에게 물어보세요.</p>
-      <article class="card" style="height:auto">${banner(i) || picBox(i)}<div class="info"><p class="cat">${esc(cat(i.cat).name)}</p><h2>${esc(i.name)}</h2><p>${esc(i.desc)} ${esc(cat(i.cat).hint)}.</p>${price(i)}${from(i.cat, `${i.rank}위`)}</div></article>
-      <div class="stack"><button class="btn dark" data-ask="${esc(i.id)}">아이 부모에게 물어보기</button>${shopLink(i)}<button class="btn pale" data-shop>같은 또래 선물 모두 보기</button></div></section>`;
+    return `${PARTNERS[i.id] ? FEE : ''}<section class="ask"><h1 tabindex="-1">할머니 최고! 고마워요</h1><p class="lead">사기 전에 아이 부모에게 물어보세요.</p>
+      ${wideCard(i)}
+      <div class="stack"><button class="btn dark" data-ask="${esc(i.id)}">아이 부모에게 물어보기</button>${shopLink(i)}<button class="btn pale" data-go="birth">생일 2주 전에 알려 줘</button><button class="btn pale" data-shop>같은 또래 선물 모두 보기</button></div></section>`;
+  },
+  birth: () => {
+    const b = S.b;
+    if (!b.age) return `<section class="ask"><h1 tabindex="-1">어느 손주 생일이에요?</h1><p class="lead">생일 2주 전에 알려 드릴게요.</p><ul class="tiles">${AGES.map((o, i) => `<li><button class="tile" data-b="age" data-v="${o.id}"><span class="face" style="background:${TINTS[(i + 1) % 5]}">${pictureOf('age', o.id, i)}</span><span><b>${o.name}</b><small style="display:block">${o.hint}</small></span></button></li>`).join('')}</ul></section>`;
+    if (!b.m) return `<section class="ask"><h1 tabindex="-1">생일이 몇 월이에요?</h1><p class="lead">양력 생일로 골라 주세요.</p><div class="nums months">${DAYS_IN.map((_, n) => `<button data-b="m" data-v="${n + 1}">${n + 1}월</button>`).join('')}</div></section>`;
+    if (!b.d) return `<section class="ask"><h1 tabindex="-1">${b.m}월 며칠이에요?</h1><p class="lead">양력 생일로 골라 주세요.</p><div class="nums">${Array.from({ length: DAYS_IN[b.m - 1] }, (_, n) => `<button data-b="d" data-v="${n + 1}" aria-label="${n + 1}일">${n + 1}</button>`).join('')}</div></section>`;
+    const r = remindOn(b.m, b.d);
+    const file = `href="${calFile(b.age, b.m, b.d)}"`;
+    const google = `href="${esc(googleUrl(b.age, b.m, b.d))}" target="_blank" rel="noopener"`;
+    const android = /Android/.test(navigator.userAgent);
+    return `<section class="ask"><h1 tabindex="-1">${b.m}월 ${b.d}일이 생일이군요!</h1><p class="lead">달력에 넣으면 해마다 ${r.m}월 ${r.d}일 오전 10시에 알려 줘요. 알림의 주소를 누르면 손주에게서 또 전화가 와요.</p>
+      <div class="when">${portrait(kid(b.age))}<p><b>${daysLeft(b.m, b.d) || '오늘'}${daysLeft(b.m, b.d) ? '일' : ''}</b>${daysLeft(b.m, b.d) ? '남았어요' : '생일이에요'}</p></div>
+      <div class="stack"><a class="btn call" ${android ? google : file}>${android ? '구글 달력에 넣기' : '전화기 달력에 넣기'}</a><button class="btn dark" data-call="${b.age}">지금 선물 들어 보기</button><a class="btn pale" ${android ? file : google}>${android ? '다른 달력에 넣기' : '구글 달력에 넣기'}</a><button class="btn plain" data-rebirth>생일 고치기</button></div></section>`;
   },
   step: (step) => {
     const n = STEPS.indexOf(step);
@@ -149,7 +175,7 @@ const V = {
     const who = whoText(S.a);
     return `${AGE_BANNERS[S.a.age] || list.some((c) => hasPartner(c.key)) ? FEE : ''}<section class="sign"><div><h1 tabindex="-1">${esc(who)}<br>선물 가게</h1><button class="edit" data-go="check">다시 고르기</button></div>${portrait(kid())}</section>
       <nav class="chips" aria-label="선물 종류">${list.map((c, n) => `<button class="chip" data-jump="${esc(c.key)}">${thing(c.key, n)}${esc(c.name)}</button>`).join('')}</nav>
-      ${best.length ? `<section class="row"><div class="row-head"><div><h2>먼저 골라 봤어요</h2><p>말씀하신 것에 맞춘 ${best.length}가지</p>${[...new Set(best.map((i) => i.cat))].slice(0, 3).map((k) => from(k, `${esc(cat(k).name)} 순위`)).join('')}</div></div><ul class="rail">${best.map((i) => card(i, true)).join('')}</ul>${arrows}</section>` : ''}
+      ${best.length ? `<section class="row"><div class="row-head"><div><h2>먼저 골라 봤어요</h2><p>말씀하신 것에 맞춘 ${best.length}가지</p></div></div><ul class="rail">${best.map((i) => card(i, true)).join('')}</ul>${arrows}</section>` : ''}
       ${ageBanner()}
       ${list.map((c) => `<section class="row" id="row-${esc(c.key)}" data-lazy="${esc(c.key)}"><div class="row-head"><div><h2>${esc(c.name)}</h2><p>${esc(c.hint)}</p>${from(c.key)}</div><button class="more" data-all="${esc(c.key)}" aria-label="${esc(c.name)} 전체 보기">전체 보기</button></div><ul class="rail"></ul>${arrows}</section>`).join('')}`;
   },
@@ -161,7 +187,7 @@ const V = {
     const i = find(data.items, S.ask);
     const day = find(DAYS, S.askDay);
     return `${PARTNERS[i.id] ? FEE : ''}<section class="ask"><h1 tabindex="-1">할머니, 할아버지가 물어보세요</h1><p class="lead">${day && day.id !== 'any' ? `${esc(day.name)} 선물로 ` : ''}이걸 주고 싶으시대요.</p>
-      <article class="card" style="height:auto">${banner(i) || picBox(i)}<div class="info"><p class="cat">${esc(cat(i.cat).name)}</p><h2>${esc(i.name)}</h2>${i.desc ? `<p>${esc(i.desc)}</p>` : ''}${from(i.cat, `${i.rank}위`)}</div></article>
+      ${wideCard(i)}
       <div class="stack"><button class="btn" data-reply="아직 없어요. 좋아할 거예요!">없어요, 좋아할 거예요</button><button class="btn dark" data-reply="그건 이미 있어요. 다른 걸로 부탁드려요.">이미 있어요</button><button class="btn pale" data-reply="다른 게 더 좋을 것 같아요.">다른 게 좋겠어요</button></div></section>`;
   },
 };
@@ -179,6 +205,7 @@ function render(focus = true) {
   lazy.disconnect();
   document.body.dataset.view = S.view;
   if (S.view === 'shop') try { localStorage.setItem('last', JSON.stringify(S.a)); } catch { /* 저장을 막은 전화기에서는 다시 보기만 빠진다 */ }
+  if (S.view === 'birth' && S.b.d) try { localStorage.setItem('birth', JSON.stringify(S.b)); } catch { /* 저장을 막은 전화기에서는 남은 날 보기만 빠진다 */ }
   app.innerHTML = STEPS.includes(S.view) ? V.step(S.view) : V[S.view]();
   app.querySelectorAll('[data-lazy]').forEach((x) => lazy.observe(x));
   $('#dock').hidden = S.view !== 'shop' && S.view !== 'all';
@@ -205,9 +232,8 @@ function openKinds() {
 }
 function openSheet(id) {
   const i = find(data.items, id);
-  sheet.innerHTML = `${PARTNERS[i.id] ? FEE : ''}${banner(i) || picBox(i)}<div class="info"><p class="cat">${esc(cat(i.cat).name)}</p><h2 id="sheet-name">${esc(i.name)}</h2><p>${esc(i.desc ?? cat(i.cat).hint)}</p>${price(i)}
-    ${shopLink(i)}<button class="btn dark" data-ask="${esc(i.id)}">아이 부모에게 물어보기</button><button class="btn pale" data-close>닫기</button>
-    ${i.slug ? `<a class="src" href="${itemUrl(i.slug)}" target="_blank" rel="noopener">GenRank.com ${weekText(data.week)} ${i.rank}위, 자세히 보기</a>` : ''}</div>`;
+  sheet.innerHTML = `${PARTNERS[i.id] ? FEE : ''}${wideCard(i, ' id="sheet-name" tabindex="-1" autofocus')}<div class="info">
+    ${shopLink(i)}<button class="btn dark" data-ask="${esc(i.id)}">아이 부모에게 물어보기</button><button class="btn pale" data-close>닫기</button></div>`;
   history.pushState({ ...S, sheet: id }, '');
   sheet.showModal();
 }
@@ -229,6 +255,10 @@ function go(view, patchState = {}) {
   S = { ...S, y: 0, ...patchState, view };
   history.pushState(S, '');
   render();
+}
+function ring(age) {
+  navigator.vibrate?.(60);
+  go('call', { n: 0, a: { gender: 'x', age, group: 'any', cat: 'any', day: 'any' } });
 }
 function toast(t) {
   const el = $('#toast');
@@ -269,7 +299,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (!data) return toast(MESSAGES.waiting);
   if ('last' in d) return go('shop', { a: lastKid() });
-  if (d.call) { navigator.vibrate?.(60); return go('call', { n: 0, a: { gender: 'x', age: d.call, group: 'any', cat: 'any', day: 'any' } }); }
+  if (d.call) return ring(d.call);
   if (d.callN) return go('call', { n: Number(d.callN) });
   if ('again' in d) return say(callList()[S.n], S.n);
   if (d.take) return go('take', { take: d.take });
@@ -286,6 +316,10 @@ document.addEventListener('click', (e) => {
   if (d.all) return go('all', { all: d.all });
   if (d.jump) return jumpTo(d.jump);
   if (d.slide) { const r = b.closest('.row').querySelector('.rail'); return r.scrollBy({ left: d.slide * Math.max(250, r.clientWidth * 0.8), behavior: 'smooth' }); }
+  if (d.b) return go('birth', { b: { ...S.b, [d.b]: d.b === 'age' ? d.v : Number(d.v) } });
+  if ('rebirth' in d) return go('birth', { b: {} });
+  if (d.go === 'birth') return go('birth', { b: S.view === 'take' ? { age: S.a.age } : savedBirth() ?? {} });
+  if (d.go === 'who' && S.kid) return ring(S.kid);
   if (d.go) return go(d.go);
   if (d.ask) {
     const i = find(data.items, d.ask);
@@ -311,6 +345,7 @@ try {
   const q = new URLSearchParams(location.search);
   if (find(data.items, q.get('ask'))) S = { ...S, view: 'ask', ask: q.get('ask'), askDay: q.get('day') };
   else if (q.has('ask')) S = { ...S, view: 'missing' };
+  else if (find(AGES, q.get('call'))) S = { ...S, kid: q.get('call') }; // 달력 알림에서 온 경우
   else if (find(AGES, q.get('age'))) S = { ...S, view: 'gender', a: { age: q.get('age') } };
   history.replaceState(S, '');
   render(false);
