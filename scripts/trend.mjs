@@ -5,7 +5,7 @@ export const GAP = 2;
 export function countTrend(histories, gap = GAP) {
   const cats = histories.map((h) => {
     const by = new Map(h.weeks.map((w) => [w.week_start, new Map()]));
-    for (const p of h.points) by.get(p.week_start)?.set(p.rank, p.entity_id);
+    for (const p of h.points) if (Number.isInteger(p.rank)) by.get(p.week_start)?.set(p.rank, p.entity_id);
     return { key: h.key, by, info: new Map(h.entities.map((e) => [e.id, e])) };
   });
   // 모든 종류의 1위부터 10위까지가 다 있는 주만 센다. 유리한 주만 고르지 않으려고 규칙을 하나로 둔다.

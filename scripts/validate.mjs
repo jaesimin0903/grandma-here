@@ -6,6 +6,20 @@ export function validate(data) {
     if (i.slug !== undefined && !/^[\p{L}\p{M}\p{N}_-]+$/u.test(i.slug)) throw new Error(`주소로 쓸 수 없는 이름입니다: ${i.slug}`);
     if (!/^[a-z0-9-]+$/.test(i.cat)) throw new Error(`종류 이름이 이상합니다: ${i.cat}`);
   }
-  for (const g of data.trend?.gone ?? []) if (g.slug !== undefined && !/^[\p{L}\p{M}\p{N}_-]+$/u.test(g.slug)) throw new Error(`주소로 쓸 수 없는 이름입니다: ${g.slug}`);
+  for (const i of data.items) if (i.stay !== undefined && !Number.isInteger(i.stay)) throw new Error(`이어진 주가 숫자가 아닙니다: ${i.stay}`);
+  if (data.trend) checkTrend(data.trend);
   return data;
+}
+function checkTrend(t) {
+  const day = (d) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error(`주 형식이 이상합니다: ${d}`); };
+  const counts = (o) => { for (const k of ['top', 'topAll', 'next', 'nextAll', 'first', 'firstAll']) if (!Number.isInteger(o[k])) throw new Error(`센 수가 숫자가 아닙니다: ${k} ${o[k]}`); };
+  counts(t);
+  if (t.wide) counts(t.wide);
+  for (const w of t.weeks) { day(w.from); day(w.to); counts(w); }
+  for (const g of t.gone) {
+    day(g.from); day(g.to);
+    if (!Number.isInteger(g.rank) || (g.rankTo !== undefined && !Number.isInteger(g.rankTo))) throw new Error(`순위가 숫자가 아닙니다: ${g.rank} ${g.rankTo}`);
+    if (!/^[a-z0-9-]+$/.test(g.cat)) throw new Error(`종류 이름이 이상합니다: ${g.cat}`);
+    if (g.slug !== undefined && !/^[\p{L}\p{M}\p{N}_-]+$/u.test(g.slug)) throw new Error(`주소로 쓸 수 없는 이름입니다: ${g.slug}`);
+  }
 }
