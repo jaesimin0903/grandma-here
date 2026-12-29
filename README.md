@@ -11,7 +11,41 @@
 
 천천히 보고 싶으면 `그림으로 고르기`로 누구, 나이, 좋아하는 것, 종류, 언제를 골라 선물 가게를 엽니다.
 
-<img src="docs/1-start.jpg" width="190" alt="첫 화면. 손주에게서 전화가 온다"> <img src="docs/2-who.jpg" width="190" alt="손주 나이를 고르는 화면"> <img src="docs/3-call.jpg" width="190" alt="손주가 레고 블록을 말하고, 1932년에 시작한 회사라고 알려 주는 화면"> <img src="docs/4-why.jpg" width="190" alt="40년 넘은 이름을 연도와 출처로 보여 주는 화면"> <img src="docs/6-two-weeks.jpg" width="190" alt="생일 2주 전에 골라도 되는지 순위 기록으로 보여 주는 화면"> <img src="docs/5-birthday.jpg" width="190" alt="손주 생일까지 남은 날과 달력에 넣는 단추">
+## 휴대폰 화면
+
+<img src="docs/1-start.jpg" width="190" alt="첫 화면. 손주에게서 전화가 온다"> <img src="docs/2-who.jpg" width="190" alt="손주 나이를 고르는 화면"> <img src="docs/3-call.jpg" width="190" alt="손주가 레고 블록을 두 손으로 들어 보이며 말하는 통화 화면"> <img src="docs/9-back.jpg" width="190" alt="다시 온 분의 첫 화면. 지난번 고른 레고의 이번 주 순위와 새로 들어온 선물"> <img src="docs/5-birthday.jpg" width="190" alt="손주 생일까지 남은 날과 달력에 넣는 단추"> <img src="docs/6-two-weeks.jpg" width="190" alt="생일 2주 전에 골라도 되는지 순위 기록으로 보여 주는 화면">
+
+사진은 390×844 화면을 `scripts/shots.mjs`로 찍은 것입니다. 할머니, 할아버지가 휴대폰을 들고 쓰는 화면이라 이렇게 정했습니다.
+
+| 정한 것 | 까닭 | 코드 |
+|---|---|---|
+| 기본 글자 20px, 제목 36px 이상 | 돋보기 없이 읽게 | `public/style.css`의 `html`, `h1` |
+| 통화 화면의 단추는 `그래, 이걸로 하자`와 `다른 거 없니?` 둘을 크게, 높이 92px 이상 | 전화 받듯 엄지로 누르게 | `.keys` |
+| 손주가 말한 선물을 두 손으로 들어 보임 | 이름을 몰라도 그림으로 알게 | `public/art.js`의 `holding` |
+| 말하는 동안 통화 표시가 움직이고, 글로도 똑같이 적음 | 소리가 안 들려도 알게 | `.speaking .wave`, `.bubble` |
+| 화면마다 바탕색 하나 (전화 노랑, 통화 초록, 생일 분홍) | 지금 어디인지 색으로 알게 | `body[data-view=…]` |
+| 움직임 줄이기를 켠 휴대폰에서는 멈춤 | 어지럽지 않게 | `prefers-reduced-motion` |
+
+작은 휴대폰(360×640)에서도 통화 단추 두 개가 스크롤 없이 보입니다.
+
+<img src="docs/8-call-small.jpg" width="170" alt="360×640 휴대폰의 통화 화면">
+
+```css
+/* public/style.css */
+@media(max-width:600px){ .tiles,.tiles.big{grid-template-columns:minmax(0,1fr)} … }
+@media(max-height:700px){ .talk .holding{width:min(180px,24dvh)} .keys .btn{min-height:92px} … }
+@media(min-width:760px){ .tiles.five{grid-template-columns:repeat(5,minmax(0,1fr))} … }
+```
+
+`npm run check`가 390, 360, 320 너비에서 나이마다 통화 화면을 열어, 가로로 넘치지 않는지와 (390, 360에서) 두 단추가 보이는지 확인합니다.
+
+## 다시 찾아올 이유
+
+- **생일 2주 전 알림:** 달력에 해마다 울리고, 주소를 누르면 손주에게서 전화가 옵니다. (`public/birthday.js`)
+- **지난번 고른 선물의 이번 주 순위:** "지난번 고르신 레고 블록, 이번 주에도 1위예요." (`public/week.js`의 `pickedNews`)
+- **이번 주 새로 들어온 선물:** 지난주 10위 밖에서 이번 주 10위 안으로 들어온 선물을 손주 나이에 맞춰 보여 줍니다. 12월 27일 주에는 모두 25가지였습니다. (`public/week.js`의 `freshGifts`)
+
+생일과 지난번 선물은 그 휴대폰에만 저장하고 어디로도 보내지 않습니다.
 
 ## 데이터에서 찾은 것
 
@@ -50,7 +84,17 @@ GenRank.com의 주별 순위를 2주 간격으로 짝지어 셌습니다. (선�
 | 첫 화면의 나이별 선물, 종류별 1위 | 종류 `genrank.com/ko-kr/c/{종류}` |
 | 통화, 선물 가게 카드, 부모에게 묻는 화면, 상품 페이지 | 상품 `genrank.com/ko-kr/e/{상품}` |
 | 종류 페이지의 1위부터 100위 | GenRank.com에 페이지가 있는 상품마다 |
+| 첫 화면의 새로 들어온 선물, 다시 온 분의 지난번 선물 | 상품 `genrank.com/ko-kr/e/{상품}` |
 | `/two-weeks/`, `/why/` | 종류와 상품, AI 답은 질문 `genrank.com/ko-kr/q/{질문}` |
+
+자바스크립트가 돌기 전에 받는 첫 HTML에도 순위마다 링크가 들어 있습니다. 실제로 나가는 HTML 한 줄입니다.
+
+```html
+<a class="rank" href="https://www.genrank.com/ko-kr/c/products-baby-toys" target="_blank" rel="noopener">
+  <b class="top3">1위</b><span><em>GenRank.com 장난감</em><small>12월 27일 주 순위</small></span></a>
+```
+
+`npm run check`가 첫 HTML의 순위 줄과 화면의 순위 딱지마다 이 링크와 측정 주가 있는지 확인합니다.
 
 ## 화면과 코드
 
@@ -87,13 +131,14 @@ Node 20 이상과 Python 3이 필요합니다. 설치할 패키지는 없습니�
 GENRANK_API_KEY=... npm run data   # 순위를 받아 public/data.json에 저장
 npm run build                      # 첫 화면 HTML, 종류별·상품별·나이별 페이지, sitemap.xml
 npm run dev                        # http://localhost:4173
+CHROME=크롬경로 npm run check       # 켜 둔 화면을 누르며 확인 (다른 창에서)
 ```
 
 공유 그림을 다시 그릴 때만 `CHROME=크롬경로 npm run og`를 돌립니다.
 
 ## 배포와 갱신
 
-Vercel이 `scripts/vercel-build.mjs`로 순위를 받아 저장하고 페이지를 만듭니다. 방문할 때는 저장한 파일만 읽고 API를 부르지 않습니다. `.github/workflows/week.yml`이 매주 월요일 다시 배포해 새 주 순위로 바꾸도록 되어 있고, 아래 두 값을 넣어야 돌아갑니다.
+Vercel이 `scripts/vercel-build.mjs`로 순위를 받아 저장하고 페이지를 만듭니다. 방문할 때는 저장한 파일만 읽고 API를 부르지 않습니다. `.github/workflows/week.yml`이 매주 월요일과 화요일 아침에 다시 배포해 새 주 순위로 바꿉니다. 다른 곳에서 돌리려면 아래 두 값이 필요합니다.
 
 - Vercel 환경 변수: `GENRANK_API_KEY`
 - GitHub 비밀 값: `VERCEL_DEPLOY_HOOK`
@@ -111,7 +156,8 @@ const res = await fetch('/data.json', { signal: AbortSignal.timeout(20000) })
 if (!res.ok) throw fail('server');
 if (!data.items?.length) throw fail('empty');
 ```
- 아래 사진은 목록 요청을 실제로 막거나 늦춰서 찍었습니다(`scripts/shots.mjs`).
+
+아래 사진은 목록 요청을 실제로 막거나 늦춰서 찍었습니다(`scripts/shots.mjs`).
 
 <img src="docs/error-offline.jpg" width="190" alt="인터넷이 끊겼어요"> <img src="docs/error-server.jpg" width="190" alt="선물 목록을 불러오지 못했어요"> <img src="docs/error-empty.jpg" width="190" alt="이번 주 선물 목록이 비어 있어요"> <img src="docs/error-slow.jpg" width="190" alt="인터넷이 느려요">
 

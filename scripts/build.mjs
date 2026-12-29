@@ -5,6 +5,7 @@ import { PARTNERS, PRICE_DATE } from '../public/partners.js';
 import { validate } from './validate.mjs';
 import { oldName } from '../public/years.js';
 import { startHtml, weekText, catUrl, itemUrl, rankTag, rankPage } from '../public/start.js';
+import { freshGifts } from '../public/week.js';
 import { DAYS_IN, calFile, icsText } from '../public/birthday.js';
 
 const SITE = 'https://grandma-here.vercel.app';
@@ -154,7 +155,15 @@ const ageGifts = (id) => {
   return written.filter((i) => i.ages.includes(id)).sort((a, b) => a.rank - b.rank).filter((i) => !seen.has(i.cat) && seen.add(i.cat)).slice(0, 3);
 };
 const said = (i) => { const c = data.categories.find((x) => x.key === i.cat); return `<li><a class="what" href="${pathOf(i)}"><span class="mini" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</span><span><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></span></a>${rankTag(catUrl(c.key), i.rank, esc(c.name), data.week)}</li>`; };
-const more = `<section id="more">${t ? `<a class="fact" href="/two-weeks/"><b>생일 2주 전에<br>골라도 괜찮아요</b><span>1위는 ${t.firstAll}번 가운데 ${t.firstAll - t.first}번 바뀌었지만, 3위 안 선물은 ${t.topAll}번 가운데 ${t.top}번 2주 뒤에도 10위 안이었어요. GenRank.com 주별 순위로 셌어요.</span><em>어떻게 셌는지 보기</em></a>` : ''}<a class="fact" href="/why/"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => `${esc(t.i.name)} ${t.o.year}년`).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span><em>40년 넘은 이름 모두 보기</em></a>
+// 첫 화면의 이름마다 그 순위가 나온 GenRank.com 상품 페이지를 바로 건다.
+const srcLink = (i, text = '') => `<a href="${i.slug ? itemUrl(i.slug) : catUrl(i.cat)}" target="_blank" rel="noopener">${esc(i.name)}</a>${text}`;
+const catName = (i) => esc(data.categories.find((c) => c.key === i.cat).name);
+const freshAll = freshGifts(data);
+const seenCat = new Set();
+const freshTop = freshAll.filter((i) => !seenCat.has(i.cat) && seenCat.add(i.cat)).slice(0, 6);
+const freshHtml = freshTop.length ? `<h2>이번 주 새로 들어온 선물 ${freshAll.length}가지</h2><p>지난주에는 10위 밖이었어요. 순위는 매주 바뀌어요.</p><ul class="tops">${freshTop.map((i) => `<li><b>${esc(i.name)}</b>${rankTag(i.slug ? itemUrl(i.slug) : catUrl(i.cat), i.rank, catName(i), data.week)}</li>`).join('')}</ul>` : '';
+const more = `<section id="more">${t ? `<div class="fact"><b>생일 2주 전에<br>골라도 괜찮아요</b><span>1위는 ${t.firstAll}번 가운데 ${t.firstAll - t.first}번 바뀌었지만, 3위 안 선물은 ${t.topAll}번 가운데 ${t.top}번 2주 뒤에도 10위 안이었어요. <a href="${catUrl(data.categories[0].key)}" target="_blank" rel="noopener">GenRank.com 주별 순위</a>로 셌어요.</span><a class="how" href="/two-weeks/">어떻게 셌는지 보기</a></div>` : ''}<div class="fact"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => srcLink(t.i, ` ${t.o.year}년`)).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span><a class="how" href="/why/">40년 넘은 이름 모두 보기</a></div>
+${freshHtml}
 <h2>이번 주 손주가 말할 선물</h2>${AGES.map(([id, n, hint]) => `<section class="said"><h3>${portrait(`${id}f`)}<a href="/age/${id}/">${n}<small>${hint}</small></a></h3><ul>${ageGifts(id).map(said).join('')}</ul></section>`).join('')}
 <h2>종류마다 1위는</h2><ul class="tops">${data.categories.map((c) => { const i = itemsOf(c.key)[0]; return `<li><a href="/g/${c.key}/">${esc(c.name)}</a> <b>${esc(i.name)}</b> <a class="g" href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${week} 순위</a></li>`; }).join('')}</ul></section>`;
 const fill = (html, name, text) => { const re = new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`); if (!re.test(html)) throw new Error(`${name} 자리가 없습니다`); return html.replace(re, () => `<!--${name}-->${text}<!--/${name}-->`); };
