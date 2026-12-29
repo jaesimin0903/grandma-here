@@ -64,7 +64,7 @@ ${symbols(body)}
   await writeFile(new URL('index.html', dir), html);
 }
 
-for (const d of ['g/', 'age/', 'why/', 'cal/']) await rm(pub(d), { recursive: true, force: true });
+for (const d of ['g/', 'age/', 'why/', 'two-weeks/', 'cal/']) await rm(pub(d), { recursive: true, force: true });
 const jobs = [];
 const rankLink = (i) => rankTag(itemUrl(i.slug), i.rank, esc(data.categories.find((c) => c.key === i.cat).name), data.week);
 const giftRow = (i) => `<li><a href="${pathOf(i)}"><span class="mini" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</span><span><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></span></a>${rankLink(i)}</li>`;
@@ -123,6 +123,27 @@ jobs.push(page('/why/', {
 <h2 class="sub">이렇게 셌어요</h2><p>1위는 GenRank.com이 ${week}에 측정한 순위예요. AI 답변에 가장 자주 나왔다는 뜻이고 가장 많이 팔렸다는 뜻은 아니에요. 해는 상품 이름에 든 회사, 만년필, 이야기가 시작된 해예요.${fresh.length ? ` ${fresh.map(esc).join(', ')}처럼 회사는 오래됐지만 상품은 새것인 이름도 ${old.filter((t) => t.o.fresh).length}개 들어 있어요.` : ''} 출처를 찾지 못한 이름은 세지 않았어요.</p>
 <p>AI 답은 ${weekText(facts.week)}에 측정한 질문 ${facts.questions}개의 답 ${facts.answers}편을 읽었어요. 우리가 다루는 종류 일부의 답이에요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/public/years.js">연도와 출처</a>, <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/count-answers.mjs">세는 코드</a></p>`,
 }));
+// 생일 2주 전에 골라도 될까. scripts/trend.mjs가 GenRank.com 주별 순위를 세어 data.json의 trend에 넣어 둔 것.
+const t = data.trend, pct = (a, b) => Math.floor((a / b) * 100);
+if (t) {
+  const changed = t.firstAll - t.first;
+  const bar = (n, all, name, cls) => `<li><span>${name}</span><b>100개 가운데 ${pct(n, all)}개</b><i class="${cls}"><i style="width:${pct(n, all)}%"></i></i><small>${all.toLocaleString('ko-KR')}번 가운데 ${n.toLocaleString('ko-KR')}번</small></li>`;
+  jobs.push(page('/two-weeks/', {
+    title: '생일 2주 전에 골라도 괜찮을까? 3위 안이면 괜찮아요', image: 'two-weeks',
+    desc: `손주 선물 종류 ${data.categories.length}개의 주별 순위를 세어 보니, 3위 안 선물은 ${t.topAll}번 가운데 ${t.top}번 2주 뒤에도 10위 안이었어요.`,
+    body: `<h1>생일 2주 전에 골라도<br>괜찮을까요?</h1>
+<p class="lead"><b>3위 안에서 고르면 괜찮아요.</b> 1위 자리는 ${t.firstAll}번 가운데 ${changed}번이나 바뀌었지만, 3위 안 선물은 거의 다 2주 뒤에도 10위 안에 있었어요.</p>
+<h2 class="sub">2주 뒤에도 10위 안에 있던 선물</h2>
+<ul class="bars">${bar(t.top, t.topAll, '1위부터 3위에서 고르면', 'hi')}${bar(t.next, t.nextAll, '4위부터 10위에서 고르면', '')}</ul>
+<p><a href="/">할머니 이거요!</a>는 손주 생일 2주 전에 알려 드려요. 그때 골라도 너무 이르지 않아요.</p><a class="btn" href="/">전화 받으러 가기</a>
+<h2 class="sub">지금 3위 안 선물, 몇 주째일까요?</h2><p>10위 안에 이어서 있었던 주예요.</p>
+<ul class="old-list">${data.categories.map((c) => `<li class="col"><strong>${esc(c.name)}</strong>${itemsOf(c.key).slice(0, 3).map((i) => `<small>${i.rank}위 ${i.slug ? `<a href="${itemUrl(i.slug)}" target="_blank" rel="noopener">${esc(i.name)}</a>` : esc(i.name)}, ${i.stay > 1 ? `${i.stay}주째` : '이번 주 새로'}</small>`).join('')}<span class="srcs"><a href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${esc(c.name)} 순위</a> <span>${week}</span></span></li>`).join('')}</ul>
+${t.gone.length ? `<h2 class="sub">예외도 있었어요</h2><p>3위 안이었는데 2주 뒤 10위 밖으로 나간 것은 ${t.gone.length}번이에요.</p><ul class="old-list">${t.gone.map((g) => `<li class="col"><strong>${esc(g.name)}</strong><small>${weekText(g.from)} ${g.rank}위 → ${weekText(g.to)} ${g.rankTo ? `${g.rankTo}위` : '순위 밖'}</small><span class="srcs"><a href="${g.slug ? itemUrl(g.slug) : catUrl(g.cat)}" target="_blank" rel="noopener">GenRank.com에서 보기</a></span></li>`).join('')}</ul>` : ''}
+<h2 class="sub">이렇게 셌어요</h2><p>GenRank.com의 주별 순위를 2주 간격으로 짝지었어요. 종류 ${data.categories.length}개의 10위까지가 모두 있는 주만 써서 ${weekText(t.weeks[0].from)}부터 ${weekText(t.weeks.at(-1).to)}까지 ${t.weeks.length}쌍이에요.</p>
+<table><caption>출발한 주마다 센 수</caption><tr><th>고른 주</th><th>2주 뒤</th><th>1~3위가 남음</th><th>1위가 그대로</th></tr>${t.weeks.map((w) => `<tr><td>${weekText(w.from).slice(0, -2)}</td><td>${weekText(w.to).slice(0, -2)}</td><td>${w.top} / ${w.topAll}</td><td>${w.first} / ${w.firstAll}</td></tr>`).join('')}</table>
+<p>GenRank.com은 최근 4주 답변으로 순위를 매겨서 2주 간격이면 답변이 겹쳐요. ${t.wide ? `겹치지 않게 5주 간격으로 세어도 1~3위는 ${pct(t.wide.top, t.wide.topAll)}%, 4~10위는 ${pct(t.wide.next, t.wide.nextAll)}%가 10위 안에 남았어요. ` : ''}이 기간에 GenRank.com이 순위를 매기는 방법도 몇 번 바뀌었어요. 순위는 AI 답변에 자주 나온 차례이고, 앞으로도 꼭 그렇다는 뜻은 아니에요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/trend.mjs">세는 코드</a></p>`,
+  }));
+}
 await Promise.all(jobs);
 await mkdir(pub('cal/'), { recursive: true });
 for (const [age] of AGES) for (const [m, days] of DAYS_IN.entries()) await Promise.all(Array.from({ length: days }, (_, d) => writeFile(pub(calFile(age, m + 1, d + 1).slice(1)), icsText(age, m + 1, d + 1))));
@@ -133,7 +154,7 @@ const ageGifts = (id) => {
   return written.filter((i) => i.ages.includes(id)).sort((a, b) => a.rank - b.rank).filter((i) => !seen.has(i.cat) && seen.add(i.cat)).slice(0, 3);
 };
 const said = (i) => { const c = data.categories.find((x) => x.key === i.cat); return `<li><a class="what" href="${pathOf(i)}"><span class="mini" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</span><span><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></span></a>${rankTag(catUrl(c.key), i.rank, esc(c.name), data.week)}</li>`; };
-const more = `<section id="more"><a class="fact" href="/why/"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => `${esc(t.i.name)} ${t.o.year}년`).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span><em>40년 넘은 이름 모두 보기</em></a>
+const more = `<section id="more">${t ? `<a class="fact" href="/two-weeks/"><b>생일 2주 전에<br>골라도 괜찮아요</b><span>1위는 ${t.firstAll}번 가운데 ${t.firstAll - t.first}번 바뀌었지만, 3위 안 선물은 ${t.topAll}번 가운데 ${t.top}번 2주 뒤에도 10위 안이었어요. GenRank.com 주별 순위로 셌어요.</span><em>어떻게 셌는지 보기</em></a>` : ''}<a class="fact" href="/why/"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => `${esc(t.i.name)} ${t.o.year}년`).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span><em>40년 넘은 이름 모두 보기</em></a>
 <h2>이번 주 손주가 말할 선물</h2>${AGES.map(([id, n, hint]) => `<section class="said"><h3>${portrait(`${id}f`)}<a href="/age/${id}/">${n}<small>${hint}</small></a></h3><ul>${ageGifts(id).map(said).join('')}</ul></section>`).join('')}
 <h2>종류마다 1위는</h2><ul class="tops">${data.categories.map((c) => { const i = itemsOf(c.key)[0]; return `<li><a href="/g/${c.key}/">${esc(c.name)}</a> <b>${esc(i.name)}</b> <a class="g" href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${week} 순위</a></li>`; }).join('')}</ul></section>`;
 const fill = (html, name, text) => { const re = new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`); if (!re.test(html)) throw new Error(`${name} 자리가 없습니다`); return html.replace(re, () => `<!--${name}-->${text}<!--/${name}-->`); };

@@ -68,6 +68,8 @@ function picks(perCat = 100) {
     if (S.a.cat !== 'any' && i.cat !== S.a.cat) continue;
     byCat.set(i.cat, [...(byCat.get(i.cat) ?? []), i]);
   }
+  // 전화에서는 종류마다 하나만 말한다. 10위 안에 녹음한 선물이 있으면 그것을 골라 통화 중에 목소리가 바뀌지 않게 한다.
+  if (perCat === 1) for (const [key, l] of byCat) { const clip = l.find((i) => i.rank <= 10 && VOICES[i.id]); if (clip) byCat.set(key, [clip]); }
   const mixed = [];
   for (let n = 0; n < perCat; n++) for (const l of byCat.values()) if (l[n]) mixed.push(l[n]);
   // 사진이 있는 상품을 앞에 둔다. 종류별 줄은 순위 순서 그대로다.
@@ -82,7 +84,9 @@ const from = (key) => rankPage(key, esc(cat(key).name), data.week);
 // 전화 화면. 손주가 선물을 하나씩 말하고, 할머니는 '이걸로 하자'나 '다른 거 없니?'만 누른다.
 const VOICE = { p: 1.9, e: 1.65, t: 1.3, y: 1.1, w: 1 };
 const callList = () => picks(1);
-const known = (i) => { const o = oldName(i, data.week); return o ? `<p class="old">할머니도 아실지 몰라요. ${o.text}</p>` : ''; };
+const known = (i) => { const o = oldName(i, data.week); return o ? `<p class="old">할머니도 아실지 몰라요. ${o.text}</p>` : i.rank <= 3 && i.stay >= 4 ? `<p class="old">${i.stay}주째 10위 안이에요. 미리 골라도 괜찮아요.</p>` : ''; };
+// 2주 전에 알리는 까닭. 숫자는 scripts/trend.mjs가 GenRank.com 주별 순위로 센다.
+const whyTwoWeeks = () => data.trend ? `<p class="lead"><a href="/two-weeks/">3위 안 선물은 2주 뒤에도 ${data.trend.topAll}번 가운데 ${data.trend.top}번 10위 안이었어요.</a></p>` : '';
 const intro = (n) => (n ? '그럼 이건 어때요?' : '할머니, 저 이거요!');
 const talk = (i) => `${i.name}. ${i.desc}`;
 // 미리 만든 손주 목소리를 차례로 튼다. 녹음이 없거나 못 틀면 전화기의 음성 합성으로 읽는다.
@@ -157,7 +161,7 @@ const V = {
     const android = /Android/.test(navigator.userAgent);
     return `<section class="ask"><h1 tabindex="-1">${b.m}월 ${b.d}일이 생일이군요!</h1><p class="lead">달력에 넣으면 해마다 ${r.m}월 ${r.d}일 오전 10시에 알려 줘요. 알림의 주소를 누르면 손주에게서 또 전화가 와요.</p>
       <div class="when">${portrait(kid(b.age))}<p><b>${daysLeft(b.m, b.d) || '오늘'}${daysLeft(b.m, b.d) ? '일' : ''}</b>${daysLeft(b.m, b.d) ? '남았어요' : '생일이에요'}</p></div>
-      <div class="stack"><a class="btn call" ${android ? google : file}>${android ? '구글 달력에 넣기' : '전화기 달력에 넣기'}</a><button class="btn dark" data-call="${b.age}">지금 선물 들어 보기</button><a class="btn pale" ${android ? file : google}>${android ? '다른 달력에 넣기' : '구글 달력에 넣기'}</a><button class="btn plain" data-rebirth>생일 고치기</button></div></section>`;
+      <div class="stack"><a class="btn call" ${android ? google : file}>${android ? '구글 달력에 넣기' : '전화기 달력에 넣기'}</a><button class="btn dark" data-call="${b.age}">지금 선물 들어 보기</button><a class="btn pale" ${android ? file : google}>${android ? '다른 달력에 넣기' : '구글 달력에 넣기'}</a><button class="btn plain" data-rebirth>생일 고치기</button></div>${whyTwoWeeks()}</section>`;
   },
   step: (step) => {
     const n = STEPS.indexOf(step);

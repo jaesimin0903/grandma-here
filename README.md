@@ -11,11 +11,27 @@
 
 천천히 보고 싶으면 `그림으로 고르기`로 누구, 나이, 좋아하는 것, 종류, 언제를 골라 선물 가게를 엽니다.
 
-<img src="docs/1-start.jpg" width="190" alt="첫 화면. 손주에게서 전화가 온다"> <img src="docs/2-who.jpg" width="190" alt="손주 나이를 고르는 화면"> <img src="docs/3-call.jpg" width="190" alt="손주가 레고 블록을 말하고, 1932년에 시작한 회사라고 알려 주는 화면"> <img src="docs/4-why.jpg" width="190" alt="40년 넘은 이름을 연도와 출처로 보여 주는 화면"> <img src="docs/5-birthday.jpg" width="190" alt="손주 생일까지 남은 날과 달력에 넣는 단추">
+<img src="docs/1-start.jpg" width="190" alt="첫 화면. 손주에게서 전화가 온다"> <img src="docs/2-who.jpg" width="190" alt="손주 나이를 고르는 화면"> <img src="docs/3-call.jpg" width="190" alt="손주가 레고 블록을 말하고, 1932년에 시작한 회사라고 알려 주는 화면"> <img src="docs/4-why.jpg" width="190" alt="40년 넘은 이름을 연도와 출처로 보여 주는 화면"> <img src="docs/6-two-weeks.jpg" width="190" alt="생일 2주 전에 골라도 되는지 순위 기록으로 보여 주는 화면"> <img src="docs/5-birthday.jpg" width="190" alt="손주 생일까지 남은 날과 달력에 넣는 단추">
 
 ## 데이터에서 찾은 것
 
-**요즘 손주 선물 1위, 25개 가운데 15개는 40년 넘은 이름입니다.** (2026년 12월 20일 주)
+### 생일 2주 전에 골라도 괜찮습니다
+
+GenRank.com의 주별 순위를 2주 간격으로 짝지어 셌습니다. (선물 종류 25개, 2026년 11월 1일 주부터 12월 27일 주까지 7쌍)
+
+| 고른 선물 | 2주 뒤에도 10위 안 |
+|---|---|
+| 1위부터 3위 | 525번 가운데 521번 (99%) |
+| 4위부터 10위 | 1,225번 가운데 949번 (77%) |
+
+그동안 1위 자리는 175번 가운데 55번 바뀌었습니다. 1위가 자주 바뀌어도 3위 안에서 고르면 생일까지 인기가 이어졌다는 뜻입니다. 생일 2주 전 알림이 너무 이르지 않다는 근거입니다. 통화 화면에도 "11주째 10위 안이에요. 미리 골라도 괜찮아요"처럼 이어진 주를 보여 줍니다.
+
+- 종류마다 몇 주째인지, 예외 4번, 주마다 센 수는 [/two-weeks/](https://grandma-here.vercel.app/two-weeks/)에 있습니다. 세는 코드는 `scripts/trend.mjs`이고, 새 주 순위를 받을 때마다 다시 셉니다.
+- 한계: 순위는 최근 4주 답변으로 매겨 2주 간격이면 답변이 겹칩니다. 겹치지 않는 5주 간격으로도 1~3위는 94%, 4~10위는 65%가 10위 안에 남았습니다. 이 기간에 순위를 매기는 방법도 몇 번 바뀌었습니다.
+
+### 1위 가운데 15개는 40년 넘은 이름입니다
+
+**요즘 손주 선물 1위, 25개 가운데 15개는 40년 넘은 이름입니다.** (2026년 12월 27일 주)
 
 레고 1932년, 산리오 1960년, 강아지 똥 1969년, 라미 사파리 1980년. GenRank.com 순위 1위에 그 이름이 시작된 해를 붙여 보니, 요즘 선물이 할머니에게 다 낯선 것은 아니었습니다. 그래서 전화 화면에서 "할머니도 아실지 몰라요. 1932년에 시작한 회사예요"라고 알려 드립니다.
 
@@ -24,6 +40,17 @@
 - AI 답 312편 가운데 레고를 말한 답은 7편이고, 레고가 시작된 해를 알려 준 답은 0편입니다. 할머니, 할아버지, 손주라는 말은 312편에 0번 나옵니다.
 
 목록과 AI 답변 원문, 센 방법과 한계는 [/why/](https://grandma-here.vercel.app/why/)에 있습니다. AI 답을 세는 코드는 `scripts/count-answers.mjs`(`npm run count`), 그 숫자는 `data/facts.json`에 있습니다.
+
+## 데이터 옆의 GenRank.com 링크
+
+순위가 보이는 곳마다 바로 옆에 그 순위가 나온 GenRank.com 페이지 링크와 측정 주를 붙입니다. 만드는 곳은 `public/start.js`의 `rankTag`와 `rankPage` 두 개뿐입니다.
+
+| 보이는 곳 | 링크 |
+|---|---|
+| 첫 화면의 나이별 선물, 종류별 1위 | 종류 `genrank.com/ko-kr/c/{종류}` |
+| 통화, 선물 가게 카드, 부모에게 묻는 화면, 상품 페이지 | 상품 `genrank.com/ko-kr/e/{상품}` |
+| 종류 페이지의 1위부터 100위 | GenRank.com에 페이지가 있는 상품마다 |
+| `/two-weeks/`, `/why/` | 종류와 상품, AI 답은 질문 `genrank.com/ko-kr/q/{질문}` |
 
 ## 화면과 코드
 
@@ -37,6 +64,7 @@
 | 페이지마다 다른 제목, 설명, 공유 그림 | `scripts/build.mjs`의 `page`, `public/og/` |
 | 상품마다 붙는 순위, 측정 주, GenRank.com 링크 | `public/start.js`의 `rankTag`, `rankPage` |
 | 생일 2주 전 알림(.ics 파일, 구글 달력) | `public/birthday.js`, `public/app.js`의 `birth` |
+| 2주 뒤에도 인기인지 세기 | `scripts/trend.mjs`, [/two-weeks/](https://grandma-here.vercel.app/two-weeks/) |
 | 오래된 이름 알림 | `public/years.js`의 `oldName` |
 | 느림, 끊김, 오류, 빈 목록 안내 | `public/load.js`, `public/index.html`의 `codeFailed` |
 
@@ -45,6 +73,7 @@
 | 경로 | 쓰는 곳 |
 |---|---|
 | `GET /api/v2/categories/{key}/rankings?language=ko&limit=100` | 선물 종류 25개의 순위. `scripts/fetch-genrank.mjs` |
+| `GET /api/v2/categories/{key}/history?language=ko&top=20&weeks=26` | 지난 주별 순위. 2주 뒤에도 10위 안인지, 몇 주째인지 셈. `scripts/fetch-genrank.mjs`, `scripts/trend.mjs` |
 | `GET /api/v2/categories/{key}/questions?language=ko` | 선물 종류마다 측정한 질문을 찾음(`/why/`의 분석). `scripts/count-answers.mjs --all` |
 | `GET /api/v2/questions/results?language=ko&slugs=…` | AI 답 원문을 읽고 셈(`/why/`의 분석). `scripts/count-answers.mjs` |
 
@@ -73,7 +102,16 @@ API 키와 받은 순위 파일은 저장소에 올리지 않습니다.
 
 ## 안 될 때
 
-목록을 받는 코드와 안내 문구는 `public/load.js`에 있습니다. 아래 사진은 목록 요청을 실제로 막거나 늦춰서 찍었습니다(`scripts/shots.mjs`).
+목록을 받는 코드와 안내 문구는 `public/load.js`에 있습니다. 상황마다 다른 오류로 나누고, 화면은 그 이름으로 안내 문구를 고릅니다.
+
+```js
+const slow = setTimeout(() => onSlow(MESSAGES.slow), 3000);
+const res = await fetch('/data.json', { signal: AbortSignal.timeout(20000) })
+  .catch((e) => { throw fail(e.name === 'TimeoutError' ? 'timeout' : 'offline', e); });
+if (!res.ok) throw fail('server');
+if (!data.items?.length) throw fail('empty');
+```
+ 아래 사진은 목록 요청을 실제로 막거나 늦춰서 찍었습니다(`scripts/shots.mjs`).
 
 <img src="docs/error-offline.jpg" width="190" alt="인터넷이 끊겼어요"> <img src="docs/error-server.jpg" width="190" alt="선물 목록을 불러오지 못했어요"> <img src="docs/error-empty.jpg" width="190" alt="이번 주 선물 목록이 비어 있어요"> <img src="docs/error-slow.jpg" width="190" alt="인터넷이 느려요">
 

@@ -6,5 +6,6 @@ export function validate(data) {
     if (i.slug !== undefined && !/^[\p{L}\p{M}\p{N}_-]+$/u.test(i.slug)) throw new Error(`주소로 쓸 수 없는 이름입니다: ${i.slug}`);
     if (!/^[a-z0-9-]+$/.test(i.cat)) throw new Error(`종류 이름이 이상합니다: ${i.cat}`);
   }
+  for (const g of data.trend?.gone ?? []) if (g.slug !== undefined && !/^[\p{L}\p{M}\p{N}_-]+$/u.test(g.slug)) throw new Error(`주소로 쓸 수 없는 이름입니다: ${g.slug}`);
   return data;
 }

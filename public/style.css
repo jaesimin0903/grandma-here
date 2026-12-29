@@ -194,3 +194,8 @@ body[data-view=birth]{--page:#FFB6C2}
 .grid .rank{flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px}
 @media(max-height:700px){.ring .caller{width:150px;height:150px;margin:16px auto 18px}.ring .portrait{height:142px}.hero h1{font-size:1.9rem}.hero .lead{margin-bottom:.7em}}
 @media(max-width:350px){.hero h1{font-size:1.8rem}}
+/* 2주 뒤에도 인기일까 */
+.fact+.fact{margin-top:28px;padding-top:24px;border-top:2px solid var(--line)}
+.bars{list-style:none;margin:0 0 18px;padding:0}.bars li{padding:12px 0}.bars span,.bars small{display:block}.bars b{font-size:1.5rem;font-weight:900}.bars li>i{display:block;height:26px;margin:6px 0;border-radius:8px;background:#EADFCD;overflow:hidden}.bars i i{display:block;height:100%;background:#8A7F72}.bars .hi i{background:var(--red)}
+.old-list li.col{display:block}.old-list .col small a{text-underline-offset:4px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin:14px 0}caption{text-align:left;font-weight:800;padding-bottom:6px}th,td{text-align:left;padding:8px 6px 8px 0;border-top:1px solid #DDD3C2;vertical-align:top}

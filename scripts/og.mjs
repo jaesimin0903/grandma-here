@@ -15,7 +15,7 @@ const cdp = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
 const { frameTree } = await cdp('Page.getFrameTree');
 const AGES = { p: '유치원생', e: '초등학생', t: '중학생, 고등학생', y: '20대', w: '30대' };
-const list = [['home', '#FFC93C', '할머니, 저예요!<br>갖고 싶은 거 있어요', portrait('ef')], ['why', '#FFB6C2', `요즘 선물 1위 ${old}개는<br>40년 넘은 이름`, portrait('grandma')],
+const list = [['home', '#FFC93C', '할머니, 저예요!<br>갖고 싶은 거 있어요', portrait('ef')], ['why', '#FFB6C2', `요즘 선물 1위 ${old}개는<br>40년 넘은 이름`, portrait('grandma')], ['two-weeks', '#8FD6AC', '생일 2주 전에<br>골라도 괜찮을까?', portrait('ef')],
   ...Object.entries(AGES).map(([k, n]) => [`age-${k}`, '#8CCBF2', `${n}<br>손주 선물`, portrait(`${k}f`)]),
   ...data.categories.flatMap((c, n) => [[c.key, TINTS[n % 5], `손주 선물<br>${c.name}`, thing(c.key, n)], [`i/${c.key}`, '#FFC93C', `이거 어때?<br>${c.name}`, thing(c.key, n)]])];
 await mkdir(new URL('../public/og/i/', import.meta.url), { recursive: true });
