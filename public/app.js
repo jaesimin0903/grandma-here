@@ -69,8 +69,8 @@ function picks(perCat = 100) {
     if (S.a.cat !== 'any' && i.cat !== S.a.cat) continue;
     byCat.set(i.cat, [...(byCat.get(i.cat) ?? []), i]);
   }
-  // 전화에서는 종류마다 하나만 말한다. 10위 안에 녹음한 선물이 있으면 그것을 골라 통화 중에 목소리가 바뀌지 않게 한다.
-  if (perCat === 1) for (const [key, l] of byCat) { const clip = l.find((i) => i.rank <= 10 && VOICES[i.id]); if (clip) byCat.set(key, [clip]); }
+  // 전화에서는 종류마다 하나만 말한다. 10위 안에 녹음한 선물이 있으면 그것을 골라 통화 중에 목소리가 바뀌지 않게 하고, 여럿이면 선물로 가장 많이 나온 것을 고른다.
+  if (perCat === 1) for (const [key, l] of byCat) { const clip = l.filter((i) => i.rank <= 10 && VOICES[i.id]).sort((x, y) => (y.gift?.[0] ?? 0) - (x.gift?.[0] ?? 0))[0]; if (clip) byCat.set(key, [clip]); }
   const mixed = [];
   for (let n = 0; n < perCat; n++) for (const l of byCat.values()) if (l[n]) mixed.push(l[n]);
   // 사진이 있는 상품을 앞에 둔다. 종류별 줄은 순위 순서 그대로다.
@@ -86,7 +86,15 @@ const from = (key) => rankPage(key, esc(cat(key).name), data.week);
 const VOICE = { p: 1.9, e: 1.65, t: 1.3, y: 1.1, w: 1 };
 const KEY = { yes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg>', next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>' };
 const callList = () => picks(1);
-const known = (i) => { const o = oldName(i, data.week); return o ? `<p class="old">할머니도 아실지 몰라요. ${o.text}</p>` : i.rank <= 3 && i.stay >= 4 ? `<p class="old">${i.stay}주째 10위 안이에요. 미리 골라도 괜찮아요.</p>` : ''; };
+// 선물로 좋은 것을 물은 AI 답의 절반 넘게 나온 선물. scripts/gift-words.mjs가 센다.
+const giftNote = (i) => (i.gift && i.gift[0] * 2 >= i.gift[1] ? `<p class="old">선물로 뭐가 좋은지 AI에게 물으면 답 ${i.gift[1]}편 가운데 ${i.gift[0]}편에 나와요.</p>` : '');
+// 1위를 말할 때, 같은 또래 선물 가운데 선물로 훨씬 많이 나온 것이 따로 있으면 알려 준다. 서너 편 차이는 우연일 수 있어 뺀다.
+function giftBetter(i) {
+  const g = i.rank === 1 && data.gift?.find((x) => x.cat === i.cat && x.first.n - x.one.n >= 5);
+  const better = g && data.items.find((x) => x.cat === i.cat && x.slug && x.slug === g.first.slug && has(x));
+  return better ? `<button class="old" data-open="${esc(better.id)}">AI에게 선물로 물으면 <u>${esc(better.name)}</u> 쪽이 더 많이 나와요. 답 ${g.asked}편 가운데 ${g.first.n}편이에요.</button>` : '';
+}
+const known = (i) => { const note = giftNote(i) || giftBetter(i); if (note) return note; const o = oldName(i, data.week); return o ? `<p class="old">할머니도 아실지 몰라요. ${o.text}</p>` : i.rank <= 3 && i.stay >= 4 ? `<p class="old">${i.stay}주째 10위 안이에요. 미리 골라도 괜찮아요.</p>` : ''; };
 // 2주 전에 알리는 까닭. 숫자는 scripts/trend.mjs가 GenRank.com 주별 순위로 센다.
 const whyTwoWeeks = () => data.trend ? `<p class="lead"><a href="/two-weeks/">3위 안 선물은 2주 뒤에도 ${data.trend.topAll}번 가운데 ${data.trend.top}번 10위 안이었어요.</a></p>` : '';
 const intro = (n) => (n ? '그럼 이건 어때요?' : '할머니, 저 이거요!');
@@ -123,7 +131,7 @@ function say(i, n) {
   const kid = 'pe'.includes(S.a.age) ? '-kid' : '';
   play([`${n ? 'next' : 'hello'}${kid}`, `${clip[0]}${kid}`], text);
 }
-const wideCard = (i, id = '') => `<article class="card flat">${tag(i, true)}<div class="side">${banner(i) || picBox(i)}<div><h2${id}>${esc(i.name)}</h2><p>${esc(i.desc ?? cat(i.cat).hint)}</p>${price(i)}</div></div></article>`;
+const wideCard = (i, id = '') => `<article class="card flat">${tag(i, true)}<div class="side">${banner(i) || picBox(i)}<div><h2${id}>${esc(i.name)}</h2><p>${esc(i.desc ?? cat(i.cat).hint)}</p>${price(i)}</div></div>${giftNote(i)}</article>`;
 // 손주 생일은 이 전화기에 적어 두고, 다시 왔을 때 첫 화면에 남은 날을 보여 준다.
 const savedBirth = () => { try { const b = JSON.parse(localStorage.getItem('birth')); return find(AGES, b?.age) && b.d >= 1 && b.d <= DAYS_IN[b.m - 1] ? b : null; } catch { return null; } };
 function birthButton() {

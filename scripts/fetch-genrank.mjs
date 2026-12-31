@@ -1,10 +1,11 @@
 // GenRank.com에서 카테고리별 주간 순위(100위까지)와 지난 주별 순위를 받아 public/data.json으로 저장한다.
 // 실행: GENRANK_API_KEY=... npm run data   (또는 node --env-file=파일 scripts/fetch-genrank.mjs)
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { groups, categories } from '../data/catalog.mjs';
 import { validate } from './validate.mjs';
 import { koreanName } from '../data/names.mjs';
 import { countTrend, staying } from './trend.mjs';
+import { countGift } from './gift-words.mjs';
 
 const key = process.env.GENRANK_API_KEY;
 if (!key) throw new Error('GENRANK_API_KEY가 필요합니다.');
@@ -39,6 +40,19 @@ try {
   if (out.trend && wide) { delete wide.gone; delete wide.weeks; out.trend.wide = wide; }
   for (const g of out.trend?.gone ?? []) { g.name = categories.find((c) => c.key === g.cat).items.find((i) => i[0] === g.name)?.[1] ?? koreanName(g.name); delete g.id; }
 } catch (e) { histories.clear(); console.warn(`지난 순위를 받지 못했습니다: ${e.message}`); }
+// '선물'이라고 물은 질문의 답. 못 받으면 그 화면만 빼고 만든다.
+const giftCount = new Map();
+try {
+  const asked = JSON.parse(await readFile(new URL('../data/gift-questions.json', import.meta.url), 'utf8'));
+  const { results } = await get(`/questions/results?language=ko&slugs=${asked.flatMap((q) => [q.slug, q.thrifty]).map(encodeURIComponent).join(',')}`);
+  out.gift = countGift(asked, results, rankings) ?? undefined;
+  const easy = (cat, name) => categories.find((c) => c.key === cat).items.find((i) => i[0] === name)?.[1] ?? koreanName(name);
+  for (const g of out.gift ?? []) {
+    for (const x of g.list) giftCount.set(`${g.cat} ${x.id}`, [x.n, g.asked]);
+    delete g.list;
+    for (const k of ['one', 'first']) { const { id, ...x } = g[k]; g[k] = { ...x, name: easy(g.cat, x.name) }; }
+  }
+} catch (e) { delete out.gift; giftCount.clear(); console.warn(`선물 질문의 답을 받지 못했습니다: ${e.message}`); }
 for (const c of categories) {
   const r = rankings.get(c.key);
   out.week = r.week_start;
@@ -50,7 +64,7 @@ for (const c of categories) {
     const k = known.get(x.name);
     known.delete(x.name);
     // 설명과 나이는 따로 쓴 상품에만 있다.
-    out.items.push({ id: `${c.key}~${x.slug ?? x.id}`, cat: c.key, rank: x.rank, name: k?.[1] ?? koreanName(x.name), slug: x.slug ?? undefined, desc: k?.[2], ages: k?.[3], gender: k?.[4], stay: stay[x.id] || undefined });
+    out.items.push({ id: `${c.key}~${x.slug ?? x.id}`, cat: c.key, rank: x.rank, name: k?.[1] ?? koreanName(x.name), slug: x.slug ?? undefined, desc: k?.[2], ages: k?.[3], gender: k?.[4], stay: stay[x.id] || undefined, gift: giftCount.get(`${c.key} ${x.id}`) });
   }
   for (const name of known.keys()) missing.push(`${c.name}: ${name}`);
 }

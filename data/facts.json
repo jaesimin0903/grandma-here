@@ -1,16 +1,22 @@
 {
- "week": "2026-12-20",
- "questions": 52,
- "answers": 312,
- "grandparents": 0,
- "averageChars": 1063,
- "already": 1,
+ "week": "2026-12-27",
+ "questions": 182,
+ "answers": 1092,
+ "grandparents": 8,
+ "averageChars": 1047,
+ "askParents": {
+  "answers": 1,
+  "slug": "baby-dolls-best-character-figure",
+  "question": "아이들이 좋아하는 캐릭터 피규어 추천해 줘",
+  "model": "네이버 AI 브리핑",
+  "quote": "아이가 이미 가지고 있는 장난감이 무엇인지 부모님께 미리 여쭤보는 것이 좋습니다."
+ },
  "lego": {
   "slug": "baby-toys-best-general-2",
   "question": "어린이날 선물로 인기 있는 장난감 추천해 줘",
   "model": "Gemini 3.5 Flash-Lite",
-  "quote": "레고 (LEGO) 시리즈: 어린이날 선물 부동의 1위 스테디셀러입니다.",
-  "answers": 7,
+  "quote": "레고 (LEGO): 어린이날 선물 부동의 1위 카테고리입니다.",
+  "answers": 35,
   "withYear": 0
  }
 }

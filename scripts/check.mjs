@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { phone } from './phone.mjs';
 import { freshGifts, pickedNews } from '../public/week.js';
 import { weekText } from '../public/start.js';
+import { countGift } from './gift-words.mjs';
 const data = JSON.parse(await readFile(new URL('../public/data.json', import.meta.url), 'utf8'));
 let bad = 0;
 const ok = (name, pass, more = '') => { if (!pass) bad++; console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass ? '' : ` ${JSON.stringify(more)}`}`); };
@@ -43,6 +44,26 @@ async function call() {
   ok('같은 주에는 지난번 소식을 말하지 않음', !(await p.ask(text('.news'))).includes('지난번'));
   ok('자바스크립트 오류 없음 (통화)', !p.errors.length, p.errors); p.close();
 }
+async function every(age, port) {
+  const p = await phone({ port });
+  // 작은 휴대폰에서 모든 선물을 끝까지 넘겨도 단추가 화면 안에 있는지
+  await p.size(360, 640);
+  await p.open('/'); await p.tap('[data-go=who]', 'who');
+  {
+    await p.tap(`[data-call=${age}]`, 'call');
+    const all = Number((await p.ask(text('.line small'))).split('/')[1]), out = [];
+    let better = '';
+    for (let i = 0; i < all; i++) {
+      if (i) await p.tap(`[data-call-n="${i}"]`, 'call');
+      if (!(await p.ask(inside('.keys .btn')))) out.push(await p.ask(text('h1')));
+      better ||= await p.ask(text('.bubble button.old'));
+    }
+    ok(`통화 360 ${age}: 선물 ${all}가지 모두 단추가 보임`, !out.length, out);
+    const g = data.gift?.find((x) => x.first.n - x.one.n >= 5 && data.items.some((i) => i.cat === x.cat && i.slug === x.first.slug && i.ages?.includes(age)) && data.items.some((i) => i.cat === x.cat && i.rank === 1 && i.ages?.includes(age)));
+    if (age === 'p' && g) ok('선물로 더 많이 나온 이름을 알려 줌', better.includes(g.first.name), better);
+  }
+  ok(`자바스크립트 오류 없음 (끝까지 ${age})`, !p.errors.length, p.errors); p.close();
+}
 async function back() {
   const p = await phone({ port: 9432 });
   await p.open('/');
@@ -81,7 +102,7 @@ async function shop() {
   await p.open(`/?ask=${encodeURIComponent('products-baby-toys~레고')}`); ok('부모가 답하는 화면', await p.ask("document.body.dataset.view === 'ask' && document.querySelectorAll('[data-reply]').length === 3"));
   await p.open('/?ask=nothing'); ok('빠진 선물을 물으면 안내', (await p.ask(text('h1'))).includes('목록에 없는'));
   const c = data.categories[0].key;
-  for (const path of ['/why/', '/two-weeks/', '/age/e/', `/g/${c}/`, `/g/${c}/${encodeURIComponent('레고')}/`]) { await p.open(path, 'true'); ok(`${path} 넘치지 않음, 출처`, await p.ask(`${wide} && ${linked} && !!document.querySelector('a[href*="genrank.com/ko-kr/"]')`)); }
+  for (const path of ['/gift/', '/why/', '/two-weeks/', '/age/e/', `/g/${c}/`, `/g/${c}/${encodeURIComponent('레고')}/`]) { await p.open(path, 'true'); ok(`${path} 넘치지 않음, 출처`, await p.ask(`${wide} && ${linked} && !!document.querySelector('a[href*="genrank.com/ko-kr/"]')`)); }
   ok('자바스크립트 오류 없음 (가게)', !p.errors.length, p.errors); p.close();
 }
 async function errors() {
@@ -99,10 +120,18 @@ async function logic() {
   ok('지난 순위가 없으면 새것 없음', freshGifts(mk([undefined, undefined]), 'e').length === 0);
   ok('순위가 바뀌면 바뀐 순위', pickedNews(mk([5, 5]), { id: 'a~1', rank: 1, week: 'x' }).text.includes('2위'));
   ok('같은 주면 없음', pickedNews(mk([5]), { id: 'a~0', rank: 1, week: '2027-01-03' }) === null);
+  const run = (a, b) => countGift([{ slug: 'q', cat: 'a', thrifty: 'c' }], [
+    { question: { slug: 'q', text: '선물' }, entities: [], cells_4w: { cells: [{ entity_id: 'A', trials: 4, mentions: a }, { entity_id: 'B', trials: 4, mentions: b }, { entity_id: 'A', trials: 4, mentions: 0 }, { entity_id: 'B', trials: 4, mentions: 1 }] } },
+    { question: { slug: 'c', text: '가성비' }, entities: [], cells_4w: { cells: [{ entity_id: 'B', trials: 4, mentions: 0 }] } },
+  ], new Map([['a', { rankings: [{ id: 'A', name: 'A', rank: 1 }, { id: 'B', name: 'B', rank: 2 }] }]]))[0];
+  const r = run(1, 3);
+  ok('선물 1등이 순위 1위와 다르면 알림, AI마다의 수를 더함', r.first.name === 'B' && r.first.n === 4 && r.one.n === 1 && r.asked === 8 && r.thrifty.n === 0, r);
+  ok('횟수가 같으면 다르다고 하지 않음', run(2, 1).first.name === 'A');
+  ok('질문이 없어지면 그 화면만 뺌', countGift([{ slug: 'none', cat: 'a' }], [], new Map()) === null);
   // 처음 받는 HTML만으로도 순위 옆에 출처가 있는지
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const lis = html.slice(html.indexOf('id="more"')).match(/<li>[\s\S]*?<\/li>/g);
   ok(`첫 HTML의 순위 ${lis.length}줄마다 GenRank.com 링크와 측정 주`, lis.length > 30 && lis.every((l) => /genrank\.com\/ko-kr\/[ce]\//.test(l) && l.includes(weekText(data.week))));
 }
-await Promise.all([call(), back(), shop(), errors(), logic()].map((j) => j.catch((e) => { bad++; console.log('FAIL', e.message); })));
+await Promise.all([call(), ...['p', 'e', 't', 'y', 'w'].map((age, n) => every(age, 9441 + n)), back(), shop(), errors(), logic()].map((j) => j.catch((e) => { bad++; console.log('FAIL', e.message); })));
 console.log(bad ? `실패 ${bad}` : '모두 통과'); process.exit(bad ? 1 : 0);

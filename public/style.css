@@ -184,7 +184,9 @@ body[data-view=who],body[data-view=call]{--page:#8FD6AC}body[data-view=take]{--p
 .srcs{margin:4px 0 0;font-size:.95rem;color:var(--soft)}.srcs a{display:inline-block;padding:6px 10px 6px 0}
 .tops li{padding:10px 0;border-top:2px solid var(--line)}.tops a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px}.tops .g{display:flex;font-size:.95rem;color:var(--soft)}
 @media(min-width:760px){.said ul,.tops{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}}
-.bubble .old{margin-top:10px;padding:8px 12px;border-radius:14px;background:#FFF0C2;font-size:1.05rem;font-weight:700}
+.bubble button.old{display:block;width:100%;text-align:left}
+.card>.old{margin:4px 14px 12px}.bubble .old{margin-top:10px}
+.bubble .old,.card .old{padding:8px 12px;border-radius:14px;background:#FFF0C2;font-size:1.05rem;font-weight:700}
 .old-list{list-style:none;margin:22px 0;padding:0}.old-list li{display:flex;gap:16px;padding:16px 0;border-top:1px solid #DDD3C2}.old-list li>b{flex:0 0 3.1em;font-size:1.5rem;line-height:1.25;font-weight:900;color:var(--red-d)}.old-list strong,.old-list small{display:block}.old-list strong{font-size:1.25rem;font-weight:800}.old-list small{font-size:1.05rem}
 blockquote{margin:16px 0;padding:18px 20px;border-radius:22px;background:#fff;font-size:1.2rem;font-weight:700}blockquote cite{display:block;margin-top:8px;font-size:1rem;font-weight:500;font-style:normal}
 .srcs span{white-space:nowrap}
@@ -221,6 +223,6 @@ table{width:100%;border-collapse:collapse;font-size:.95rem;margin:14px 0}caption
   main>.btn,#more>.btn{max-width:420px}
 }
 /* 작은 휴대폰: 통화 화면의 두 단추가 스크롤 없이 보이게 */
-@media(max-height:700px){.line{margin-bottom:8px}.talk .bubble{padding:12px 14px}.bubble h1{font-size:1.6rem}.bubble p{font-size:1.05rem}.bubble .old{padding:6px 10px;font-size:.95rem}.talk .holding{width:min(180px,24dvh);margin-top:14px}.keys .btn{min-height:92px;font-size:1.1rem}}
+@media(max-height:700px){.line{margin-bottom:8px}.talk .bubble{padding:12px 14px}.bubble h1{font-size:1.6rem}.bubble p{font-size:1.05rem}.bubble .old{padding:6px 10px;font-size:.95rem}.talk .holding{width:min(180px,24dvh);margin-top:14px}.bubble:has(.old)+.holding{width:min(108px,17dvh)}.keys .btn{min-height:92px;font-size:1.1rem}}
 @media(max-width:375px){.fact b{font-size:1.55rem}.wide .tile{gap:10px;padding-inline:12px}.wide .tile .portrait{height:56px}}
 .tops .rank{padding:4px 0}#more h2+p{margin:0 0 12px}.news+.btn{margin-top:14px}

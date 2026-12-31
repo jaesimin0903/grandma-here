@@ -65,7 +65,7 @@ ${symbols(body)}
   await writeFile(new URL('index.html', dir), html);
 }
 
-for (const d of ['g/', 'age/', 'why/', 'two-weeks/', 'cal/']) await rm(pub(d), { recursive: true, force: true });
+for (const d of ['g/', 'age/', 'why/', 'two-weeks/', 'gift/', 'cal/']) await rm(pub(d), { recursive: true, force: true });
 const jobs = [];
 const rankLink = (i) => rankTag(itemUrl(i.slug), i.rank, esc(data.categories.find((c) => c.key === i.cat).name), data.week);
 const giftRow = (i) => `<li><a href="${pathOf(i)}"><span class="mini" style="background:${TINTS[i.rank % 5]}">${thing(artOf(i), i.rank)}</span><span><b>${esc(i.name)}</b><small>${esc(i.desc)}</small></span></a>${rankLink(i)}</li>`;
@@ -120,9 +120,9 @@ jobs.push(page('/why/', {
 <ul class="old-list">${old.map(({ c, i, o }) => `<li><b>${o.year}</b><span><strong>${esc(i.name)}</strong><small>${o.text}${o.fresh ? ' 상품은 새로 나온 것이에요.' : ''}</small><span class="srcs"><a href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${esc(c.name)} 1위</a> <a href="${esc(o.source)}" target="_blank" rel="noopener">연도 출처</a> <span>${week}</span></span></span></li>`).join('')}</ul>
 <h2 class="sub">레고를 추천한 AI 답에는 이 말이 없었어요</h2><p>“${esc(facts.lego.question)}”라고 물은 답이에요.</p>
 <blockquote>${esc(facts.lego.quote)}<cite>${esc(facts.lego.model)}, <a href="https://www.genrank.com/ko-kr/q/${facts.lego.slug}" target="_blank" rel="noopener">GenRank.com 답변 원문</a></cite></blockquote>
-<p>우리가 읽은 답 ${facts.answers}편 가운데 레고를 말한 답은 ${facts.lego.answers}편이에요. 레고가 언제 시작했는지 알려 준 답은 ${facts.lego.withYear}편이었어요. 할머니, 할아버지, 손주라는 말은 ${facts.answers}편에 ${facts.grandparents}번 나왔고, 답 하나는 평균 ${facts.averageChars.toLocaleString('ko-KR')}자였어요. 여기서는 손주가 전화로 한 번에 하나씩, 짧게 말해요.</p><a class="btn" href="/">전화 받으러 가기</a>
+<p>우리가 읽은 답 ${facts.answers.toLocaleString('ko-KR')}편 가운데 레고를 말한 답은 ${facts.lego.answers}편이에요. 레고가 언제 시작했는지 알려 준 답은 ${facts.lego.withYear}편이었어요. 할머니, 할아버지라는 말이 나온 답은 ${facts.grandparents}편인데 모두 인형이나 책, 옷 이야기였고, 할머니가 주는 선물 이야기는 없었어요. 답 하나는 평균 ${facts.averageChars.toLocaleString('ko-KR')}자였어요. 여기서는 손주가 전화로 한 번에 하나씩, 짧게 말해요.</p><a class="btn" href="/">전화 받으러 가기</a>
 <h2 class="sub">이렇게 셌어요</h2><p>1위는 GenRank.com이 ${week}에 측정한 순위예요. AI 답변에 가장 자주 나왔다는 뜻이고 가장 많이 팔렸다는 뜻은 아니에요. 해는 상품 이름에 든 회사, 만년필, 이야기가 시작된 해예요.${fresh.length ? ` ${fresh.map(esc).join(', ')}처럼 회사는 오래됐지만 상품은 새것인 이름도 ${old.filter((t) => t.o.fresh).length}개 들어 있어요.` : ''} 출처를 찾지 못한 이름은 세지 않았어요.</p>
-<p>AI 답은 ${weekText(facts.week)}에 측정한 질문 ${facts.questions}개의 답 ${facts.answers}편을 읽었어요. 우리가 다루는 종류 일부의 답이에요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/public/years.js">연도와 출처</a>, <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/count-answers.mjs">세는 코드</a></p>`,
+<p>AI 답은 ${weekText(facts.week)}에 측정한 질문 ${facts.questions}개의 답 ${facts.answers.toLocaleString('ko-KR')}편을 읽었어요. 우리가 다루는 종류 25개의 우리말 질문 모두예요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/public/years.js">연도와 출처</a>, <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/count-answers.mjs">세는 코드</a></p>`,
 }));
 // 생일 2주 전에 골라도 될까. scripts/trend.mjs가 GenRank.com 주별 순위를 세어 data.json의 trend에 넣어 둔 것.
 const t = data.trend, pct = (a, b) => Math.floor((a / b) * 100);
@@ -145,6 +145,30 @@ ${t.gone.length ? `<h2 class="sub">예외도 있었어요</h2><p>3위 안이었�
 <p>GenRank.com은 최근 4주 답변으로 순위를 매겨서 2주 간격이면 답변이 겹쳐요. ${t.wide ? `겹치지 않게 5주 간격으로 세어도 1~3위는 ${pct(t.wide.top, t.wide.topAll)}%, 4~10위는 ${pct(t.wide.next, t.wide.nextAll)}%가 10위 안에 남았어요. ` : ''}이 기간에 GenRank.com이 순위를 매기는 방법도 몇 번 바뀌었어요. 순위는 AI 답변에 자주 나온 차례이고, 앞으로도 꼭 그렇다는 뜻은 아니에요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/trend.mjs">세는 코드</a></p>`,
   }));
 }
+// 순위 1위가 선물로도 1등일까. scripts/gift-words.mjs가 GenRank.com 질문의 답을 세어 data.json의 gift에 넣어 둔 것.
+const g = data.gift, turned = g?.filter((x) => x.first.n > x.one.n) ?? [], lead = turned[0];
+const qUrl = (slug) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(slug)}`;
+const nameLink = (x, cat) => `<a href="${x.slug ? itemUrl(x.slug) : catUrl(cat)}" target="_blank" rel="noopener">${esc(x.name)}</a>`;
+if (lead) {
+  const c = (key) => data.categories.find((x) => x.key === key);
+  const bar = (label, n, all, cls, url) => `<li><span>${label}</span><b>${all}편 가운데 ${n}편</b><i class="${cls}"><i style="width:${Math.round((n / all) * 100)}%"></i></i><small><a href="${url}" target="_blank" rel="noopener">GenRank.com 질문과 답</a></small></li>`;
+  jobs.push(page('/gift/', {
+    title: `순위 1위는 ${lead.one.name}, 선물 1등은 ${lead.first.name}`, image: 'gift',
+    desc: `선물로 좋은 것을 물은 질문 ${g.length}개를 세어 보니, ${turned.length}개에서 그 종류의 1위가 아닌 이름이 가장 많이 나왔어요. ${esc(c(lead.cat).name)}은 1위 ${lead.one.name}가 ${lead.one.n}편, ${lead.first.name}가 ${lead.first.n}편이에요.`,
+    body: `<h1>순위 1위가<br>선물 1등은 아니에요</h1>
+<p class="lead">AI에게 선물로 좋은 것을 물은 질문 ${g.length}개를 찾아 세었어요. <b>${turned.length}개에서 그 종류의 1위보다 더 많이 나온 이름이 따로 있었어요.</b></p>
+<h2 class="sub">${esc(c(lead.cat).name)}: “${esc(lead.text)}”</h2>
+<ul class="bars">${bar(`${esc(lead.first.name)}${lead.first.rank ? ` (전체 순위 ${lead.first.rank}위)` : ''}`, lead.first.n, lead.asked, 'hi', qUrl(lead.slug))}${bar(`${esc(lead.one.name)} (전체 순위 1위)`, lead.one.n, lead.asked, '', qUrl(lead.slug))}${lead.thrifty ? bar(`“${esc(lead.thrifty.text)}”라고 물었을 때 ${esc(lead.first.name)}`, lead.thrifty.n, lead.thrifty.asked, '', qUrl(lead.thrifty.slug)) : ''}</ul>
+<p>순위는 싸고 좋은 것, 매일 쓰는 것을 물은 답까지 모두 합친 차례예요. 그래서 1위만 보고 사면 선물로 많이 권하는 것을 놓칠 수 있어요. 손주와 통화할 때 선물로 많이 나온 것은 따로 알려 드려요.</p><a class="btn" href="/">전화 받으러 가기</a>
+<h2 class="sub">선물로 가장 많이 나온 이름</h2>
+<ul class="old-list">${g.map((x) => `<li class="col"><strong>${esc(c(x.cat).name)}: ${esc(x.first.name)}</strong><small>선물로 물으면 답 ${x.asked}편 가운데 ${x.first.n}편${x.first.rank === 1 ? '. 순위도 1위예요.' : `. 순위 1위 ${nameLink(x.one, x.cat)} ${x.one.n}편`}</small>${x.thrifty ? `<small>싸고 좋은 것을 물으면 ${x.thrifty.asked}편 가운데 ${x.thrifty.n}편</small>` : ''}<span class="srcs">${x.first.slug ? `<a href="${itemUrl(x.first.slug)}" target="_blank" rel="noopener">GenRank.com ${esc(x.first.name)}</a> ` : ''}<a href="${qUrl(x.slug)}" target="_blank" rel="noopener">“${esc(x.text)}”</a> <span>${weekText(x.from)} ~ ${weekText(x.to)}</span></span></li>`).join('')}</ul>
+<h2 class="sub">이미 있는지 물어보라는 답은 ${facts.answers.toLocaleString('ko-KR')}편 가운데 ${facts.askParents.answers}편</h2><p>이미 있는 것을 또 사면 아깝잖아요. 그런데 선물 종류 ${data.categories.length}개의 답에서 찾아보니, 부모에게 미리 물어보라고 한 답은 이것뿐이었어요.</p>
+<blockquote>${esc(facts.askParents.quote)}<cite>${esc(facts.askParents.model)}, <a href="${qUrl(facts.askParents.slug)}" target="_blank" rel="noopener">GenRank.com 답변 원문</a></cite></blockquote><p>그래서 여기서는 선물을 고르면 아이 부모에게 바로 물어볼 수 있어요.</p>
+<h2 class="sub">이렇게 셌어요</h2><p>GenRank.com이 우리말로 묻는 질문에서 ‘선물’이 든 것을 모두 골랐어요. AI 6가지가 최근 4주 동안 한 답에 이름이 나온 횟수예요.</p>
+<p>질문이 종류보다 좁은 것도 있어요. 아이 옷은 아기 옷을, 모자와 소품은 실크 스카프를 물었어요. 그래서 ‘선물’이라는 말 하나 때문에 바뀌었다고는 말할 수 없어요. 답이 ${Math.max(...g.map((x) => x.asked))}편씩이라 두세 편 차이는 우연일 수 있어요. 많이 나왔다고 더 좋은 물건이라는 뜻도 아니에요.</p>
+<p>부모에게 물어보라는 답은 ${weekText(facts.week)}에 측정한 질문 ${facts.questions}개의 답에서 찾았어요. <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/gift-words.mjs">선물 답을 세는 코드</a>, <a href="https://github.com/jaesimin0903/grandma-here/blob/main/scripts/count-answers.mjs">답을 읽는 코드</a></p>`,
+  }));
+}
 await Promise.all(jobs);
 await mkdir(pub('cal/'), { recursive: true });
 for (const [age] of AGES) for (const [m, days] of DAYS_IN.entries()) await Promise.all(Array.from({ length: days }, (_, d) => writeFile(pub(calFile(age, m + 1, d + 1).slice(1)), icsText(age, m + 1, d + 1))));
@@ -162,7 +186,7 @@ const freshAll = freshGifts(data);
 const seenCat = new Set();
 const freshTop = freshAll.filter((i) => !seenCat.has(i.cat) && seenCat.add(i.cat)).slice(0, 6);
 const freshHtml = freshTop.length ? `<h2>이번 주 새로 들어온 선물 ${freshAll.length}가지</h2><p>지난주에는 10위 밖이었어요. 순위는 매주 바뀌어요.</p><ul class="tops">${freshTop.map((i) => `<li><b>${esc(i.name)}</b>${rankTag(i.slug ? itemUrl(i.slug) : catUrl(i.cat), i.rank, catName(i), data.week)}</li>`).join('')}</ul>` : '';
-const more = `<section id="more">${t ? `<div class="fact"><b>생일 2주 전에<br>골라도 괜찮아요</b><span>1위는 ${t.firstAll}번 가운데 ${t.firstAll - t.first}번 바뀌었지만, 3위 안 선물은 ${t.topAll}번 가운데 ${t.top}번 2주 뒤에도 10위 안이었어요. <a href="${catUrl(data.categories[0].key)}" target="_blank" rel="noopener">GenRank.com 주별 순위</a>로 셌어요.</span><a class="how" href="/two-weeks/">어떻게 셌는지 보기</a></div>` : ''}<div class="fact"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => srcLink(t.i, ` ${t.o.year}년`)).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span><a class="how" href="/why/">40년 넘은 이름 모두 보기</a></div>
+const more = `<section id="more">${lead ? `<div class="fact"><b>순위 1위가<br>선물 1등은 아니에요</b><span>${esc(data.categories.find((c) => c.key === lead.cat).name)} 1위는 ${nameLink(lead.one, lead.cat)}인데, 선물로 좋은 것을 물으면 AI 답 ${lead.asked}편 가운데 ${lead.one.n}편에만 나와요. ${nameLink(lead.first, lead.cat)}는 ${lead.first.n}편에 나와요. 선물 질문 ${g.length}개 가운데 ${turned.length}개가 이랬어요.</span><a class="how" href="/gift/">다른 선물도 보기</a></div>` : ''}${t ? `<div class="fact"><b>생일 2주 전에<br>골라도 괜찮아요</b><span>1위는 ${t.firstAll}번 가운데 ${t.firstAll - t.first}번 바뀌었지만, 3위 안 선물은 ${t.topAll}번 가운데 ${t.top}번 2주 뒤에도 10위 안이었어요. <a href="${catUrl(data.categories[0].key)}" target="_blank" rel="noopener">GenRank.com 주별 순위</a>로 셌어요.</span><a class="how" href="/two-weeks/">어떻게 셌는지 보기</a></div>` : ''}<div class="fact"><b>요즘 손주 선물 1위,<br>${old.length}개는 40년 넘은 이름</b><span>${old.filter((t) => !t.o.fresh && t.c.ages.includes('e')).slice(-4).map((t) => srcLink(t.i, ` ${t.o.year}년`)).join(', ')}. 선물 종류 ${tops.length}개의 1위를 찾아봤더니 할머니도 아실 이름이 많았어요.</span><a class="how" href="/why/">40년 넘은 이름 모두 보기</a></div>
 ${freshHtml}
 <h2>이번 주 손주가 말할 선물</h2>${AGES.map(([id, n, hint]) => `<section class="said"><h3>${portrait(`${id}f`)}<a href="/age/${id}/">${n}<small>${hint}</small></a></h3><ul>${ageGifts(id).map(said).join('')}</ul></section>`).join('')}
 <h2>종류마다 1위는</h2><ul class="tops">${data.categories.map((c) => { const i = itemsOf(c.key)[0]; return `<li><a href="/g/${c.key}/">${esc(c.name)}</a> <b>${esc(i.name)}</b> <a class="g" href="${catUrl(c.key)}" target="_blank" rel="noopener">GenRank.com ${week} 순위</a></li>`; }).join('')}</ul></section>`;

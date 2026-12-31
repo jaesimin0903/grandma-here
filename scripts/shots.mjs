@@ -13,6 +13,7 @@ await p.tap('[data-go=who]', 'who'); await shot('2-who');
 await p.tap('[data-call=e]', 'call'); await shot('3-call');
 await p.size(360, 640); await p.open('/'); await p.tap('[data-go=who]', 'who'); await p.tap('[data-call=e]', 'call'); await shot('8-call-small'); await p.size(390, 844);
 await p.open('/why/', 'true'); await shot('4-why');
+await p.open('/gift/', 'true'); await shot('7-gift');
 await p.open('/two-weeks/', 'true'); await shot('6-two-weeks');
 await p.open('/'); await p.ask('localStorage.clear()'); await p.open('/'); await p.tap('[data-go=birth]', 'birth');
 for (const sel of ['[data-b=age][data-v=e]', '[data-b=m][data-v="3"]', '[data-b=d][data-v="14"]']) await p.tap(sel, 'birth');
