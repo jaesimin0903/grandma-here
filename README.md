@@ -11,7 +11,35 @@
 
 천천히 보고 싶으면 `그림으로 고르기`로 누구, 나이, 좋아하는 것, 종류, 언제를 골라 선물 가게를 엽니다.
 
-**바로 가기:** [실행](#실행) · [안 될 때의 화면과 코드](#안-될-때) · [데이터에서 찾은 것](#데이터에서-찾은-것) · [휴대폰 화면](#휴대폰-화면) · [쓴 GenRank.com API](#쓴-genrankcom-api)
+**바로 가기:** [API, 링크, 주소 모음](#api-링크-주소) · [실행](#실행) · [안 될 때의 화면과 코드](#안-될-때) · [데이터에서 찾은 것](#데이터에서-찾은-것) · [휴대폰 화면](#휴대폰-화면)
+
+## API, 링크, 주소
+
+**쓴 GenRank.com API 경로 4개** (쓰는 곳은 [아래](#쓴-genrankcom-api))
+
+- `GET /api/v2/categories/{key}/rankings`: 선물 종류 25개의 순위
+- `GET /api/v2/categories/{key}/history`: 지난 주별 순위
+- `GET /api/v2/categories/{key}/questions`: 종류마다 측정한 질문
+- `GET /api/v2/questions/results`: 질문마다 이름이 나온 횟수와 AI 답 원문
+
+받은 순위는 `public/data.json`에 저장해 두고 씁니다. 새 주 순위는 `.github/workflows/week.yml`이 매주 월요일과 화요일 아침에 다시 받습니다.
+
+**GenRank.com으로 가는 링크.** 만든 187쪽 모두에 있습니다. 주소는 `public/start.js`의 두 줄이 만듭니다.
+
+```js
+export const catUrl = (key) => `https://www.genrank.com/ko-kr/c/${key}`;                        // 종류
+export const itemUrl = (slug) => `https://www.genrank.com/ko-kr/e/${encodeURIComponent(slug)}`; // 브랜드, 상품
+```
+
+**따로 열리는 주소 187개.** 제목과 설명이 모두 다르고, 전부 `sitemap.xml`에 있습니다. (12월 27일 주, `scripts/build.mjs`의 `page`)
+
+| 주소 | 수 | 제목 `<title>` | 공유 그림 `og:image` |
+|---|---|---|---|
+| [/](https://grandma-here.vercel.app/) | 1 | 할머니 이거요!: 손주가 전화로 말해 주는 선물 | `og/home.jpg` |
+| 종류 [/g/products-baby-toys/](https://grandma-here.vercel.app/g/products-baby-toys/) | 25 | 손주 선물 장난감: 레고 블록, 피셔프라이스 장난감, 레고 듀플로 | 종류마다 `og/products-baby-toys.jpg` |
+| 브랜드와 상품 [/g/products-baby-toys/레고/](https://grandma-here.vercel.app/g/products-baby-toys/%EB%A0%88%EA%B3%A0/) | 153 | 레고 블록, 손주 선물로 어떨까요? | 그 상품의 종류 그림 `og/i/products-baby-toys.jpg` |
+| 나이 [/age/e/](https://grandma-here.vercel.app/age/e/) | 5 | 초등학생 손주 선물 | 나이마다 `og/age-e.jpg` |
+| 찾은 사실 [/gift/](https://grandma-here.vercel.app/gift/), [/two-weeks/](https://grandma-here.vercel.app/two-weeks/), [/why/](https://grandma-here.vercel.app/why/) | 3 | 순위 1위는 탑텐키즈, 선물 1등은 밍크뮤 | 쪽마다 `og/gift.jpg` |
 
 ## 실행
 
